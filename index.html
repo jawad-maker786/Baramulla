@@ -31,5 +31,23 @@ addEventListener('error',e=>{const m=document.getElementById('msg');m.style.disp
 addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg');m.style.display='block';m.textContent='Error: '+(e.reason&&e.reason.message||e.reason)});
 </script>
 <script type="importmap">{"imports":{"playcanvas":"https://cdn.jsdelivr.net/npm/playcanvas@2.24.4/build/playcanvas.mjs"}}</script>
-<script type="module" src="game.js"></script>
+<script type="module">
+// Load one piece at a time so a failure names the exact file
+const msg = document.getElementById('msg');
+const parts = [['PlayCanvas engine (internet)', 'playcanvas'], ['world.js', './world.js'], ['buildings.js', './buildings.js'], ['weather.js', './weather.js'], ['game.js', './game.js']];
+let now = '';
+const slow = setTimeout(() => { if (msg.style.display !== 'none') msg.textContent += '\nStill loading ' + now + '. Check your internet, then reload.'; }, 25000);
+try {
+  for (const [name, path] of parts) {
+    now = name; msg.textContent = 'Loading ' + name + '…';
+    await import(path);
+  }
+  clearTimeout(slow);
+} catch (e) {
+  clearTimeout(slow);
+  msg.style.display = 'block';
+  msg.textContent = 'Could not start: ' + now + ' failed.\n' + e.message;
+}
+</script>
+<noscript>JavaScript is turned off.</noscript>
 </body></html>
