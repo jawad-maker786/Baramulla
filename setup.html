@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baramulla map downloader</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f1;--card:#fff;--ink:#17252b;--line:#c5d1d0;--accent:#1f6f5c;--bad:#b3362b}
+@media (prefers-color-scheme:dark){:root{--bg:#121c20;--card:#1b292e;--ink:#e6efed;--line:#344a50;--accent:#3d9c83;--bad:#ff8a7d}}
+body{margin:0 auto;max-width:560px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.1rem;margin:20px 0 8px}
+svg{display:block;width:100%;background:#ddd;border-radius:8px}
+button,.btn{display:block;width:100%;min-height:52px;margin:10px 0;border:0;border-radius:8px;background:var(--accent);color:#fff;font:600 1rem system-ui}
+button:disabled{opacity:.45}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pad button{margin:0;min-height:44px;font-size:.9rem}
+progress{width:100%;height:14px;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--card)}td{padding:8px;border-bottom:1px solid var(--line)}td+td{text-align:right}
+#msg{white-space:pre-line}.bad{color:var(--bad);font-weight:600}small{display:block;margin-top:24px}a{color:var(--accent)}
+</style>
+</head>
+<body>
+<h1>Baramulla map downloader</h1>
+<p>Downloads real OpenStreetMap data for the area inside the red box and saves it as <b>map.json</b>.</p>
+<svg id="map" role="img" aria-label="Map with the download boundary"></svg>
+<p id="bounds"></p>
+<p>Check that the box covers the part of town you want first. Move it if not.</p>
+<div class="pad">
+<button data-m="1,0">North</button><button data-m="-1,0">South</button><button data-m="0,-1">West</button><button data-m="0,1">East</button>
+</div>
+<button id="go">Download Baramulla map</button>
+<progress id="bar" max="6" value="0"></progress>
+<p id="msg" aria-live="polite">Ready.</p>
+<table id="counts"></table>
+<button id="save" disabled>Save map.json to phone</button>
+<small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Anything built from it must keep this credit. Missing features are left missing.</small>
+
+<script>
+const SERVERS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter'
+];
+const LAYERS = [
+  ['roads', 'Roads and paths', ['way["highway"]']],
+  ['buildings', 'Buildings', ['way["building"]', 'relation["building"]', 'way["building:part"]', 'relation["building:part"]']],
+  ['shops', 'Shops', ['nwr["shop"]']],
+  ['bridges', 'Bridges', ['way["bridge"]["bridge"!="no"]', 'nwr["man_made"="bridge"]']],
+  ['waterways', 'Rivers and water', ['nwr["waterway"]', 'nwr["natural"="water"]']],
+  ['other', 'Other mapped features', ['nwr["amenity"]', 'nwr["tourism"]', 'nwr["historic"]', 'nwr["leisure"]', 'nwr["landuse"]', 'nwr["natural"]["natural"!="water"]', 'nwr["man_made"]["man_made"!="bridge"]', 'nwr["railway"]', 'nwr["barrier"]', 'nwr["office"]', 'nwr["craft"]', 'nwr["place"]', 'node["highway"]']]
+];
+const HALF = { lat: 0.010, lon: 0.0135 };
+let center = { lat: 34.202, lon: 74.348 };
+let results = {}, mapData = null, busy = false;
+const $ = id => document.getElementById(id);
+
+function bbox() {
+  const r = v => +v.toFixed(6);
+  return { south: r(center.lat - HALF.lat), west: r(center.lon - HALF.lon), north: r(center.lat + HALF.lat), east: r(center.lon + HALF.lon) };
+}
+
+// Web Mercator pixel position at zoom 14
+function px(lat, lon) {
+  const s = 256 * 2 ** 14, a = lat * Math.PI / 180;
+  return [(lon + 180) / 360 * s, (1 - Math.log(Math.tan(a) + 1 / Math.cos(a)) / Math.PI) / 2 * s];
+}
+
+function drawMap() {
+  const b = bbox(), [x1, y1] = px(b.north, b.west), [x2, y2] = px(b.south, b.east), pad = 45;
+  const v = [x1 - pad, y1 - pad, x2 - x1 + pad * 2, y2 - y1 + pad * 2];
+  let out = '';
+  for (let x = Math.floor(v[0] / 256); x <= Math.floor((v[0] + v[2]) / 256); x++)
+    for (let y = Math.floor(v[1] / 256); y <= Math.floor((v[1] + v[3]) / 256); y++)
+      out += `<image href="https://tile.openstreetmap.org/14/${x}/${y}.png" x="${x * 256}" y="${y * 256}" width="256" height="256"/>`;
+  out += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="#d11" stroke-width="3"/>`;
+  $('map').setAttribute('viewBox', v.join(' '));
+  $('map').innerHTML = out;
+  $('bounds').textContent = `Boundary: south ${b.south}, west ${b.west}, north ${b.north}, east ${b.east} (about 2.5 km wide by 2.2 km tall).`;
+}
+
+// Keep OpenStreetMap coordinates exactly as received, as [lat, lon]
+const points = g => g.map(p => p ? [p.lat, p.lon] : null);
+function convert(el) {
+  const f = { id: el.type + '/' + el.id, type: el.type, tags: el.tags || {} };
+  if (el.type === 'node') { f.lat = el.lat; f.lon = el.lon; }
+  if (el.geometry) f.geometry = points(el.geometry);
+  if (el.members) f.members = el.members.map(m => {
+    const o = { type: m.type, ref: m.ref, role: m.role };
+    if (m.geometry) o.geometry = points(m.geometry);
+    if (m.lat !== undefined) { o.lat = m.lat; o.lon = m.lon; }
+    return o;
+  });
+  return f;
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function say(text, bad) { $('msg').textContent = text; $('msg').className = bad ? 'bad' : ''; }
+
+async function fetchLayer(selectors, label, b) {
+  const box = `(${b.south},${b.west},${b.north},${b.east})`;
+  const query = `[out:json][timeout:60];(${selectors.map(s => s + box + ';').join('')});out geom;`;
+  let last = '';
+  for (let i = 0; i < SERVERS.length * 2; i++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 75000);
+    say(`Downloading ${label.toLowerCase()} (server ${i % SERVERS.length + 1}, attempt ${i + 1} of ${SERVERS.length * 2})…`);
+    try {
+      const res = await fetch(SERVERS[i % SERVERS.length], { method: 'POST', body: new URLSearchParams({ data: query }), signal: ctl.signal });
+      if (res.status === 429) throw new Error('the server is rate-limiting requests (429)');
+      if (!res.ok) throw new Error('the server returned error ' + res.status);
+      const json = await res.json();
+      // Overpass reports timeouts in "remark" while still answering OK
+      if (json.remark && /error|timed out/i.test(json.remark)) throw new Error('the server returned incomplete data');
+      if (!Array.isArray(json.elements)) throw new Error('the reply was not map data');
+      return { features: json.elements.map(convert), dataTime: json.osm3s && json.osm3s.timestamp_osm_base };
+    } catch (e) {
+      last = e.name === 'AbortError' ? 'the server took too long' : e.message;
+      if (i < SERVERS.length * 2 - 1) {
+        const secs = i < SERVERS.length - 1 ? 5 : 20;
+        say(`Problem: ${last}. Trying again in ${secs} seconds…`);
+        await wait(secs * 1000);
+      }
+    } finally { clearTimeout(timer); }
+  }
+  throw new Error(last);
+}
+
+function showCounts() {
+  $('counts').innerHTML = LAYERS.map(([key, label]) =>
+    `<tr><td>${label}</td><td>${results[key] ? results[key].features.length : 'waiting'}</td></tr>`).join('');
+  $('bar').value = Object.keys(results).length;
+}
+
+function lock(state) {
+  busy = state;
+  document.querySelectorAll('[data-m], #go').forEach(el => el.disabled = state);
+}
+
+async function run() {
+  if (busy) return;
+  lock(true); mapData = null; $('save').disabled = true;
+  const b = bbox();
+  try {
+    for (const [key, label, selectors] of LAYERS) {
+      if (results[key]) continue; // already downloaded, so a retry resumes here
+      results[key] = await fetchLayer(selectors, label, b);
+      showCounts();
+      await wait(2000); // be gentle with the free servers
+    }
+    const layers = {}, counts = {}, dataTimes = {};
+    for (const [key] of LAYERS) {
+      layers[key] = results[key].features;
+      counts[key] = layers[key].length;
+      dataTimes[key] = results[key].dataTime || null;
+    }
+    if (!Object.values(counts).some(n => n)) { results = {}; throw new Error('no features were found in this box'); }
+    mapData = {
+      format: 'baramulla-map', version: 1, created: new Date().toISOString(), dataTimes,
+      boundary: b, coordinateOrder: 'lat,lon', crs: 'WGS84',
+      attribution: '© OpenStreetMap contributors', license: 'ODbL 1.0',
+      licenseUrl: 'https://www.openstreetmap.org/copyright',
+      note: 'Features crossing the boundary keep their full shape. One feature may appear in more than one layer.',
+      counts, layers
+    };
+    $('save').disabled = false;
+    say(`All six groups downloaded. Tap "Save map.json to phone".`);
+    $('go').textContent = 'Download again';
+  } catch (e) {
+    say(`Download stopped: ${e.message}.\nCheck your internet, wait a few minutes, then tap the download button. Finished groups are kept while this page stays open.`, true);
+    $('go').textContent = 'Try again';
+  }
+  lock(false);
+  if (mapData) $('go').onclick = () => { results = {}; showCounts(); run(); };
+}
+
+function save() {
+  if (!mapData) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(mapData)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'map.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  say('Saved. Look in your Downloads folder for map.json.');
+}
+
+document.querySelectorAll('[data-m]').forEach(el => el.onclick = () => {
+  const [n, e] = el.dataset.m.split(',').map(Number);
+  center.lat += n * 0.0025; center.lon += e * 0.003;
+  results = {}; mapData = null; $('save').disabled = true; $('bar').value = 0;
+  drawMap(); showCounts(); say('Box moved. Ready to download.');
+});
+$('go').onclick = run;
+$('save').onclick = save;
+drawMap(); showCounts();
+</script>
+</body>
+</html>
