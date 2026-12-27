@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Baramulla Open World</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#fff;font:14px system-ui,sans-serif;touch-action:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ui{position:fixed}button,select{font:600 14px system-ui;background:#0009;color:#fff;border:1px solid #fff6;border-radius:8px;padding:9px 12px}
+#top{top:8px;right:8px;display:flex;gap:6px}#info{top:8px;left:8px;text-shadow:0 1px 3px #000}
+#stick{left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;border:2px solid #fff8;background:#0004}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffa}
+#act{right:20px;bottom:24px;display:flex;gap:12px}#act button{width:68px;height:68px;border-radius:50%}
+#credit{bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+#msg{left:8px;right:8px;top:45%;text-align:center;white-space:pre-wrap;background:#000c;padding:10px}
+#top{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+#info{left:calc(8px + env(safe-area-inset-left));max-width:42%;font-size:12px;white-space:pre-line;pointer-events:none}
+#stick{left:calc(24px + env(safe-area-inset-left))}#act{right:calc(20px + env(safe-area-inset-right))}
+button{touch-action:none}
+@media (orientation:portrait){#rot{display:block!important}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="ui" id="info"></div>
+<div class="ui" id="top"><select id="q" aria-label="Graphics"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select><button id="wx">Clear</button><button id="tm">Day</button><button id="fs">Full screen</button></div>
+<div class="ui" id="stick"><div id="knob"></div></div>
+<div class="ui" id="act"><button id="run">Run</button><button id="jump">Jump</button></div>
+<div class="ui" id="credit">Map © OpenStreetMap contributors (ODbL)</div>
+<div class="ui" id="msg">Loading Baramulla…</div>
+<div class="ui" id="rot" style="display:none;left:8px;top:60px;background:#000b;padding:8px">Turn your phone sideways to play.</div>
+<script>
+addEventListener('error',e=>{const m=document.getElementById('msg');m.style.display='block';m.textContent='Error: '+(e.message||'a file failed to load: '+(e.target.src||''))},true);
+addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg');m.style.display='block';m.textContent='Error: '+(e.reason&&e.reason.message||e.reason)});
+</script>
+<script type="importmap">{"imports":{"playcanvas":"https://cdn.jsdelivr.net/npm/playcanvas@2.24.4/build/playcanvas.mjs"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>

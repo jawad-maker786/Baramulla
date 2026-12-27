@@ -1,0 +1,17 @@
+# Baramulla Open World
+PlayCanvas engine 2.24.4 (jsDelivr), no Editor, GitHub Pages. All files in the repository root.
+
+Files: index.html (screen, buttons), game.js (player, camera, controls, physics, quality),
+world.js (terrain, water, roads, bridges), buildings.js (houses, wall collision),
+weather.js (sun, time, rain/snow/fog), map.json (OSM data, made by setup.html; do not edit).
+
+Data: OpenStreetMap (ODbL). 164 roads, 677 buildings, 4 bridges, 4 water features, 0 shops.
+Estimated, not mapped: building heights and styles, road widths, river line width, bridge height and rails.
+Flat terrain for now.
+
+Next: elevation terrain, photo textures (CC0), rigged character model, landmarks from photos,
+shops from local knowledge, vehicles.
+
+Placeholders: character figure, code-drawn textures, estimated building styles. Physics is basic (walk, jump, wall/water blocking), no physics engine.
+Adaptive graphics changes resolution, view distance, shadows and particle count only, not model or texture detail.
+Shops and 'other' features have no 3D models yet; named ones show as 'Nearby' text.
