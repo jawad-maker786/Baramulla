@@ -28,6 +28,9 @@ app.root.addChild(camera);
 
 const world = buildWorld(app, data), houses = buildBuildings(app, data);
 const tiles = [...world.batch.build(app, false), ...houses.batch.build(app, true)];
+// Fine details (sills, railings, piers) are drawn only near the player, by graphics level
+const DETAIL = { Low: 0, Medium: 110, High: 220, Ultra: 400 };
+const fine = houses.detail.build(app, false);
 const weather = createWeather(app, camera);
 
 const counts = Object.entries(data.layers).map(([k, v]) => `${k} ${v.length}`).join(', ');
@@ -147,10 +150,11 @@ app.on('update', dt => {
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
   const far = QUALITY[level].view + 150;
+  for (const tile of fine) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < DETAIL[level];
   for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < far;
   let near = '', best = 40;
   for (const n of named) for (const q of n.pts) { const d = Math.hypot(q[0] - px, q[1] - pz); if (d < best) { best = d; near = n.name; } }
-  $('info').textContent = `${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}${near ? '\nNearby: ' + near : ''}`;
+  $('info').textContent = `${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
 });
 app.start();
 $('msg').style.display = 'none';

@@ -15,3 +15,5 @@ shops from local knowledge, vehicles.
 Placeholders: character figure, code-drawn textures, estimated building styles. Physics is basic (walk, jump, wall/water blocking), no physics engine.
 Adaptive graphics changes resolution, view distance, shadows and particle count only, not model or texture detail.
 Shops and 'other' features have no 3D models yet; named ones show as 'Nearby' text.
+
+Building styles (buildings.js): taq, dhajji, modern, concrete, shop, apartment, public, worship. Public and worship only from OSM tags. Other types are assigned by footprint size, road distance and a fixed per-building choice; they are not surveyed.
