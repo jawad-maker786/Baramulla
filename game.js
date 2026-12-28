@@ -60,7 +60,7 @@ function part(type, colour, pos, scale, parent) {
 }
 const player = new pc.Entity(); app.root.addChild(player);
 part('cylinder', '#4b4238', [0, 1.1, 0], [0.46, 0.7, 0.34], player);
-part('cone', '#4b4238', [0, 0.82, 0], [0.62, 0.65, 0.48], player);
+part('cylinder', '#4b4238', [0, 0.72, 0], [0.5, 0.36, 0.38], player); // coat hem
 part('sphere', '#b98366', [0, 1.62, 0], [0.27, 0.31, 0.27], player);
 part('sphere', '#241a14', [0, 1.73, -0.02], [0.29, 0.17, 0.29], player);
 const limb = (x, y, colour, len, thick) => {
