@@ -23,7 +23,7 @@ button{touch-action:none}
 <div class="ui" id="top"><select id="q" aria-label="Graphics"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select><button id="wx">Clear</button><button id="tm">Day</button><button id="fs">Full screen</button></div>
 <div class="ui" id="stick"><div id="knob"></div></div>
 <div class="ui" id="act"><button id="run">Run</button><button id="jump">Jump</button></div>
-<div class="ui" id="credit">Map © OpenStreetMap contributors (ODbL)</div>
+<div class="ui" id="credit">Map © OpenStreetMap contributors (ODbL) · Elevation: Terrain Tiles (SRTM, GMTED)</div>
 <div class="ui" id="msg">Loading Baramulla…</div>
 <div class="ui" id="rot" style="display:none;left:8px;top:60px;background:#000b;padding:8px">Turn your phone sideways to play.</div>
 <script>
@@ -34,7 +34,7 @@ addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg')
 <script type="module">
 // Load one piece at a time so a failure names the exact file
 const msg = document.getElementById('msg');
-const parts = [['PlayCanvas engine (internet)', 'playcanvas'], ['world.js', './world.js'], ['buildings.js', './buildings.js'], ['weather.js', './weather.js'], ['game.js', './game.js']];
+const parts = [['PlayCanvas engine (internet)', 'playcanvas'], ['terrain.js', './terrain.js'], ['world.js', './world.js'], ['buildings.js', './buildings.js'], ['weather.js', './weather.js'], ['game.js', './game.js']];
 let now = '';
 const slow = setTimeout(() => { if (msg.style.display !== 'none') msg.textContent += '\nStill loading ' + now + '. Check your internet, then reload.'; }, 25000);
 try {

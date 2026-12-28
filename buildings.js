@@ -41,7 +41,8 @@ const openings = (g, s) => {
 
 const hash = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
-export function buildBuildings(app, data) {
+export function buildBuildings(app, data, ground) {
+  let drop = 0;
   const dev = app.graphicsDevice, batch = new Batch(), detail = new Batch(), grid = new Map(), done = new Set(), types = {};
   const M = (paint, gloss) => material(dev, paint, paint === openings ? 512 : 256, gloss);
   const mat = {
@@ -118,6 +119,7 @@ export function buildBuildings(app, data) {
     };
 
     for (const e of edges) {
+      if (drop < -0.05) face(batch, mat.grey, e, 0, e.len, drop - 0.3, 0, 0.02); // stone foundation down to the slope
       face(batch, wall, e, 0, e.len, 0, h, 0);
       face(batch, mat.grey, e, 0, e.len, 0, 0.45, 0.03); // stone plinth
       if (e.len < 1.6) continue;
@@ -231,6 +233,9 @@ export function buildBuildings(app, data) {
     const r = g.filter(Boolean).map(xz);
     if (r.length < 4 || String(r[0]) !== String(r[r.length - 1])) continue;
     r.pop(); done.add(f.id);
+    // Floor sits at the highest ground under the footprint
+    const ys = r.flatMap((p, i) => { const q = r[(i + 1) % r.length]; return [ground(...p), ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)]; });
+    batch.lift = detail.lift = Math.max(...ys); drop = Math.min(...ys) - batch.lift;
     building(r, f, +f.id.split('/')[1] % 100000);
     // Register footprint walls for collision in every 10 m cell they touch
     r.forEach((a, i) => {

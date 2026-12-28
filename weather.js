@@ -30,7 +30,7 @@ export function createWeather(app, camera) {
     sun.light.intensity = kind === 'Clear' ? power : power * 0.55;
     app.scene.ambientLight = new pc.Color().fromString(amb);
     camera.camera.clearColor = colour;
-    camera.camera.farClip = view * 2.5;
+    camera.camera.farClip = 25000; // distant hills stay visible
     app.scene.fog.type = pc.FOG_LINEAR;
     app.scene.fog.color = colour;
     app.scene.fog.start = kind === 'Fog' ? 5 : view;

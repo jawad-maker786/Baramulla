@@ -2,6 +2,7 @@ import * as pc from 'playcanvas';
 import { setOrigin, xz, buildWorld } from './world.js';
 import { buildBuildings } from './buildings.js';
 import { createWeather } from './weather.js';
+import { loadElevation } from './terrain.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
@@ -23,10 +24,12 @@ app.setCanvasResolution(pc.RESOLUTION_AUTO);
 addEventListener('resize', () => app.resizeCanvas());
 
 const camera = new pc.Entity();
-camera.addComponent('camera', { fov: 65, nearClip: 0.2 });
+camera.addComponent('camera', { fov: 65, nearClip: 0.5 });
 app.root.addChild(camera);
 
-const world = buildWorld(app, data), houses = buildBuildings(app, data);
+const elevation = await loadElevation(data.boundary);
+const world = buildWorld(app, data, elevation), houses = buildBuildings(app, data, world.h);
+const hills = world.far.build(app, false);
 world.batch.build(app, false);
 const tiles = houses.batch.build(app, true);
 // Fine details (sills, railings, piers) are drawn only near the player, by graphics level
@@ -63,7 +66,7 @@ const free = (x, z) => { const [a, b] = houses.collide(x, z, 0.6); return !block
 // Start on the NH701 road by the bridge, using its mapped coordinate
 let [px, pz] = xz([34.2080982, 74.3425554]);
 for (let r = 1; !free(px, pz) && r < 200; r++) { const [sx, sz] = xz([34.2080982, 74.3425554]); px = sx + Math.cos(r * 2.4) * r; pz = sz + Math.sin(r * 2.4) * r; }
-let py = 0, vy = 0, yaw = 0, pitch = 18, facing = 0, walk = 0, running = false;
+let py = world.bridgeAt(px, pz) ?? world.h(px, pz), vy = 0, yaw = 0, pitch = 18, facing = 0, walk = 0, running = false;
 const move = { x: 0, y: 0 }, keys = {};
 
 // Touch: left stick moves, dragging elsewhere turns the camera
@@ -130,9 +133,9 @@ app.on('update', dt => {
     facing = Math.atan2(dx, dz) * 180 / Math.PI;
     walk += dt * speed * 3;
   }
-  const ground = world.bridgeAt(px, pz) ?? 0.1;
+  const ground = world.bridgeAt(px, pz) ?? world.h(px, pz) + 0.2;
   vy -= 12 * dt; py += vy * dt;
-  grounded = py <= ground + 0.08 && vy <= 0;
+  grounded = vy <= 0 && py <= ground + (grounded ? 0.6 : 0.08); // stick to downhill slopes
   if (grounded) { py = ground; vy = 0; }
   const swing = amount > 0.08 ? Math.sin(walk) * 35 : 0;
   legs[0].setLocalEulerAngles(swing, 0, 0); legs[1].setLocalEulerAngles(-swing, 0, 0);
@@ -147,7 +150,7 @@ app.on('update', dt => {
     const [hx, hz] = houses.collide(cx, cz, 0.3);
     if (Math.hypot(hx - cx, hz - cz) > 0.01) { t = Math.max(0.15, (i - 1) / 12); break; }
   }
-  camera.setPosition(px + Math.sin(a) * flat * t, Math.max(0.4, py + 1.5 + rise * t), pz + Math.cos(a) * flat * t);
+  camera.setPosition(px + Math.sin(a) * flat * t, Math.max(world.h(px + Math.sin(a) * flat * t, pz + Math.cos(a) * flat * t) + 0.8, py + 1.5 + rise * t), pz + Math.cos(a) * flat * t);
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
   const far = QUALITY[level].view * 1.6;
@@ -156,7 +159,8 @@ app.on('update', dt => {
   for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < far;
   let near = '', best = 40;
   for (const n of named) for (const q of n.pts) { const d = Math.hypot(q[0] - px, q[1] - pz); if (d < best) { best = d; near = n.name; } }
-  $('info').textContent = `${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
+  for (const tile of hills) tile.e.enabled = $('wx').textContent !== 'Fog';
+  $('info').textContent = `${elevation.real ? 'Altitude ' + Math.round(py + world.base) + ' m (real elevation)' : 'FLAT: elevation failed to load'}\n${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
 });
 // North-up map drawn straight from map.json. Tap to enlarge.
 const b = data.boundary, [minX, minZ] = xz([b.north, b.west]), [maxX, maxZ] = xz([b.south, b.east]);
