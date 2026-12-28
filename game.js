@@ -7,10 +7,10 @@ import { createGeography } from './geography.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
-  Low: { ratio: 0.75, view: 220, shadow: 0, shadowDistance: 0, drops: 300 },
-  Medium: { ratio: 1, view: 350, shadow: 1024, shadowDistance: 45, drops: 800 },
-  High: { ratio: 1.4, view: 550, shadow: 2048, shadowDistance: 80, drops: 1500 },
-  Ultra: { ratio: 2, view: 900, shadow: 2048, shadowDistance: 130, drops: 3000 }
+  Low: { ratio: 0.75, view: 700, full: 220, shadow: 0, shadowDistance: 0, drops: 300 },
+  Medium: { ratio: 1, view: 1100, full: 350, shadow: 1024, shadowDistance: 45, drops: 800 },
+  High: { ratio: 1.4, view: 1700, full: 550, shadow: 2048, shadowDistance: 80, drops: 1500 },
+  Ultra: { ratio: 2, view: 2800, full: 850, shadow: 2048, shadowDistance: 130, drops: 3000 }
 };
 
 // Name each stage on screen (and let it paint) before doing the work
@@ -28,7 +28,7 @@ app.setCanvasResolution(pc.RESOLUTION_AUTO);
 addEventListener('resize', () => app.resizeCanvas());
 
 const camera = new pc.Entity();
-camera.addComponent('camera', { fov: 65, nearClip: 0.5 });
+camera.addComponent('camera', { fov: 65, nearClip: 0.7 });
 app.root.addChild(camera);
 
 await step('2/5 Downloading elevation (up to 30 seconds)');
@@ -41,6 +41,7 @@ await step('5/5 Preparing graphics');
 const hills = world.far.build(app, false);
 world.batch.build(app, false);
 const tiles = houses.batch.build(app, true);
+const lods = houses.lod.build(app, false); // simple buildings for the distance
 // Fine details (sills, railings, piers) are drawn only near the player, by graphics level
 const DETAIL = { Low: 0, Medium: 110, High: 220, Ultra: 400 };
 const fine = houses.detail.build(app, false);
@@ -162,9 +163,11 @@ app.on('update', dt => {
   camera.setPosition(px + Math.sin(a) * flat * t, Math.max(world.h(px + Math.sin(a) * flat * t, pz + Math.cos(a) * flat * t) + 0.8, py + 1.5 + rise * t), pz + Math.cos(a) * flat * t);
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
-  const far = QUALITY[level].view * 1.6;
+  const full = QUALITY[level].full;
   for (const tile of fine) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < DETAIL[level];
-  for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < far;
+  // Each 200 m block shows either its detailed or its simple version, so nothing disappears
+  for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < full;
+  for (const tile of lods) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) >= full;
   let near = '', best = 40;
   for (const n of named) for (const q of n.pts) { const d = Math.hypot(q[0] - px, q[1] - pz); if (d < best) { best = d; near = n.name; } }
   for (const tile of hills) tile.e.enabled = $('wx').textContent !== 'Fog';

@@ -43,7 +43,7 @@ const hash = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Mat
 
 export function buildBuildings(app, data, ground) {
   let drop = 0;
-  const dev = app.graphicsDevice, batch = new Batch(), detail = new Batch(), grid = new Map(), done = new Set(), types = {};
+  const dev = app.graphicsDevice, batch = new Batch(), detail = new Batch(), lod = new Batch(), grid = new Map(), done = new Set(), types = {};
   const M = (paint, gloss) => material(dev, paint, paint === openings ? 512 : 256, gloss);
   const mat = {
     brick: M(brick('#9a4b34')), oldBrick: M(brick('#8a6248')), cream: M(plaster('#dccfae')), white: M(plaster('#e4e2da')),
@@ -111,6 +111,14 @@ export function buildBuildings(app, data, ground) {
     const floors = Math.max(1, Math.round(parseFloat(f.tags['building:levels']) || S.floors));
     const h = parseFloat(f.tags.height) || floors * S.fh, fh = h / floors;
     const wall = pick(S.wall, 4), roof = pick(['red', 'green', 'silver'], 5);
+    // Distant version: same footprint, height and colours, no windows or small parts
+    const tx = r.reduce((s, p) => s + p[0], 0) / r.length, tz = r.reduce((s, p) => s + p[1], 0) / r.length;
+    batch.at = detail.at = lod.at = [tx, tz]; lod.lift = batch.lift;
+    const flat = S.roof === 'flat', top2 = h + (flat ? 0 : Math.min(2.5, Math.sqrt(area) * 0.18));
+    for (const q of edges) {
+      lod.quad(wall, [[q.a[0], drop, q.a[1]], [q.b[0], drop, q.b[1]], [q.b[0], h, q.b[1]], [q.a[0], h, q.a[1]]], [[0, 0], [q.len / 3, 0], [q.len / 3, h / 3], [0, h / 3]], [q.n[0], 0, q.n[1]]);
+      lod.tri(flat ? mat.grey : roof, [[q.a[0], h, q.a[1]], [q.b[0], h, q.b[1]], [tx, top2, tz]], [[0, 0], [q.len / 3, 0], [q.len / 6, 1]], [0, 1, 0]);
+    }
     const P = (e, u, y, o) => [e.a[0] + e.d[0] * u + e.n[0] * o, y, e.a[1] + e.d[1] * u + e.n[1] * o];
     const face = (b, m, e, u0, u1, y0, y1, o, uv) => b.quad(m, [P(e, u0, y0, o), P(e, u1, y0, o), P(e, u1, y1, o), P(e, u0, y1, o)],
       uv || [[u0 / 3, y0 / 3], [u1 / 3, y0 / 3], [u1 / 3, y1 / 3], [u0 / 3, y1 / 3]], [e.n[0], 0, e.n[1]]);
@@ -264,5 +272,5 @@ export function buildBuildings(app, data, ground) {
     return [x, z];
   }
   const summary = Object.entries(types).map(([k, n]) => `${k} ${n}`).join(', ');
-  return { batch, detail, collide, drawn: done.size, summary, types };
+  return { batch, detail, lod, collide, drawn: done.size, summary, types };
 }

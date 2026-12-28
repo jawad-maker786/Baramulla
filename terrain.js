@@ -79,7 +79,7 @@ export async function loadElevation(bounds) {
   try {
     const [near, far] = await Promise.all([
       dem(13, bounds.south - 0.006, bounds.west - 0.007, bounds.north + 0.006, bounds.east + 0.007),
-      dem(11, lat0 - 0.12, lon0 - 0.14, lat0 + 0.12, lon0 + 0.14)
+      dem(11, lat0 - 0.17, lon0 - 0.205, lat0 + 0.17, lon0 + 0.205)
     ]);
     return { real: true, near: (x, z) => near(lat0 - z / kz, lon0 + x / kx), far: (x, z) => far(lat0 - z / kz, lon0 + x / kx) };
   } catch (e) {

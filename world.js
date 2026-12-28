@@ -30,7 +30,7 @@ export class Batch {
     n = n.map(k => k / len);
     let order = [0, 1, 2];
     if (n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0) { order = [0, 2, 1]; n = n.map(k => -k); }
-    const S = this.size, tx = Math.floor(p[0][0] / S), tz = Math.floor(p[0][2] / S), key = tx + ',' + tz;
+    const S = this.size, o = this.at || [p[0][0], p[0][2]], tx = Math.floor(o[0] / S), tz = Math.floor(o[1] / S), key = tx + ',' + tz;
     let t = this.tiles.get(key);
     if (!t) this.tiles.set(key, t = { x: (tx + 0.5) * S, z: (tz + 0.5) * S, mats: new Map() });
     let d = t.mats.get(mat);
@@ -298,7 +298,7 @@ export function buildWorld(app, data, elevation) {
   });
 
   // Distant hills from real elevation, no exaggeration, about 12 km each way
-  const far = new Batch(6000), R = 12000, F = 200;
+  const far = new Batch(9000), R = 18000, F = 250;
   const fy = (x, z) => x > x0 - 400 && x < x1 + 400 && z > z0 - 400 && z < z1 + 400 ? h(x, z) - 4 : elevation.far(x, z) - base;
   if (elevation.real) for (let x = -R; x < R; x += F) for (let z = -R; z < R; z += F) {
     if (x > x0 - 200 && x + F < x1 + 200 && z > z0 - 200 && z + F < z1 + 200) continue;
