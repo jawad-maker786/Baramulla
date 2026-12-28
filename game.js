@@ -4,6 +4,7 @@ import { buildBuildings } from './buildings.js';
 import { createWeather } from './weather.js';
 import { loadElevation } from './terrain.js';
 import { createGeography } from './geography.js';
+import { buildStreet } from './street.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
@@ -36,7 +37,12 @@ const elevation = await Promise.race([loadElevation(data.boundary), new Promise(
 await step('3/5 Building terrain, roads and river');
 const world = buildWorld(app, data, elevation);
 await step('4/5 Building houses');
-const houses = buildBuildings(app, data, world.h);
+const geography = createGeography(data, world);
+const houses = buildBuildings(app, data, world.h, geography.side);
+await step('Adding shops and streets');
+const street = buildStreet(app, data, world, houses);
+// How far street objects are drawn at each graphics level
+const STREET = { Low: 90, Medium: 160, High: 280, Ultra: 450 };
 await step('5/5 Preparing graphics');
 const hills = world.far.build(app, false);
 world.batch.build(app, false);
@@ -164,6 +170,7 @@ app.on('update', dt => {
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
   const full = QUALITY[level].full;
+  for (const tile of street.tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < STREET[level];
   for (const tile of fine) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < DETAIL[level];
   // Each 200 m block shows either its detailed or its simple version, so nothing disappears
   for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < full;
@@ -173,6 +180,5 @@ app.on('update', dt => {
   for (const tile of hills) tile.e.enabled = $('wx').textContent !== 'Fog';
   $('info').textContent = `${geography.update(px, pz, facing)}\n${elevation.real ? 'Altitude ' + Math.round(py + world.base) + ' m (real elevation)' : 'FLAT: elevation failed to load'}\n${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
 });
-const geography = createGeography(data, world);
 app.start();
 $('msg').style.display = 'none';

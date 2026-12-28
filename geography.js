@@ -135,6 +135,7 @@ export function createGeography(data, world) {
   let last = 0;
   return {
     report,
+    side,
     // Redraws the map a few times a second and returns the area description
     update(px, pz, facing) {
       const now = performance.now();

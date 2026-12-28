@@ -41,7 +41,8 @@ const openings = (g, s) => {
 
 const hash = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
-export function buildBuildings(app, data, ground) {
+export function buildBuildings(app, data, ground, side = () => null) {
+  const shops = [], yards = [];
   let drop = 0;
   const dev = app.graphicsDevice, batch = new Batch(), detail = new Batch(), lod = new Batch(), grid = new Map(), done = new Set(), types = {};
   const M = (paint, gloss) => material(dev, paint, paint === openings ? 512 : 256, gloss);
@@ -78,7 +79,10 @@ export function buildBuildings(app, data, ground) {
     if (/apartments|hotel/.test(all)) return 'apartment';
     if (GUESS_SHOPFRONTS && roadDist < 16 && area < 260 && hash(seed + 1) < 0.75) return 'shop';
     if (area > 260) return 'apartment';
-    return ['taq', 'dhajji', 'modern', 'concrete'][Math.floor(hash(seed) * 4)];
+    // Town character: more traditional styles on the old-town bank, more modern ones across the river
+    const s = side(r[0][0], r[0][1]);
+    const mix = s === 'old' ? ['taq', 'taq', 'dhajji', 'dhajji', 'dhajji', 'concrete', 'modern'] : s === 'new' ? ['modern', 'modern', 'modern', 'concrete', 'concrete', 'dhajji', 'taq'] : ['taq', 'dhajji', 'modern', 'concrete'];
+    return mix[Math.floor(hash(seed) * mix.length)];
   }
 
   function building(r, f, seed) {
@@ -186,7 +190,10 @@ export function buildBuildings(app, data, ground) {
         box(batch, mat.white, e, u0 - 0.2, u1 + 0.2, h - 0.4, h, 0, 1.75);
       }
     }
-    if (type === 'shop') { // awning and blank signboard
+    const site = { a: e.a, d: e.d, n: e.n, len: e.len, y: batch.lift, fh, seed };
+    if (type === 'shop') shops.push(site);
+    if (type === 'modern' || type === 'public') yards.push(site);
+    if (type === 'shop') { // awning and signboard backing
       const y = fh * 0.8;
       batch.quad(pick(['red', 'green', 'silver'], 6), [P(e, 0, y + 0.3, 0), P(e, e.len, y + 0.3, 0), P(e, e.len, y - 0.15, 1.2), P(e, 0, y - 0.15, 1.2)], [[0, 0], [e.len / 3, 0], [e.len / 3, 0.5], [0, 0.5]], [0, 1, 0]);
       box(batch, pick(['white', 'cream', 'pink'], 7), e, 0.2, e.len - 0.2, y + 0.35, y + 0.95, 0, 0.12);
@@ -221,6 +228,7 @@ export function buildBuildings(app, data, ground) {
         }
         batch.tri(roof, [A, B, RB], [[0, 0], [q.len / 3, 0], [q.len / 3, 1]], [0, 1, 0]);
         batch.tri(roof, [A, RB, RA], [[0, 0], [q.len / 3, 1], [0, 1]], [0, 1, 0]);
+        detail.quad(mat.wood, [[A[0], A[1] - 0.2, A[2]], [B[0], B[1] - 0.2, B[2]], B, A], [[0, 0], [q.len / 3, 0], [q.len / 3, 0.1], [0, 0.1]], [q.n[0], 0, q.n[1]]); // timber eave board
       }
     };
     if (S.roof === 'tier') { // stacked pyramid roof with finial, only for mapped places of worship
@@ -272,5 +280,5 @@ export function buildBuildings(app, data, ground) {
     return [x, z];
   }
   const summary = Object.entries(types).map(([k, n]) => `${k} ${n}`).join(', ');
-  return { batch, detail, lod, collide, drawn: done.size, summary, types };
+  return { shops, yards, batch, detail, lod, collide, drawn: done.size, summary, types };
 }
