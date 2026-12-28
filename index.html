@@ -34,7 +34,7 @@ addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg')
 <script type="module">
 // Load one piece at a time so a failure names the exact file
 const msg = document.getElementById('msg');
-const parts = [['PlayCanvas engine (internet)', 'playcanvas'], ['terrain.js', './terrain.js'], ['world.js', './world.js'], ['buildings.js', './buildings.js'], ['weather.js', './weather.js'], ['game.js', './game.js']];
+const parts = [['PlayCanvas engine (internet)', 'playcanvas'], ['terrain.js', './terrain.js'], ['world.js', './world.js'], ['buildings.js', './buildings.js'], ['weather.js', './weather.js'], ['geography.js', './geography.js'], ['game.js', './game.js']];
 let now = '';
 const slow = setTimeout(() => { if (msg.style.display !== 'none') msg.textContent += '\nStill loading ' + now + '. Check your internet, then reload.'; }, 25000);
 try {

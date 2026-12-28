@@ -3,6 +3,7 @@ import { setOrigin, xz, buildWorld } from './world.js';
 import { buildBuildings } from './buildings.js';
 import { createWeather } from './weather.js';
 import { loadElevation } from './terrain.js';
+import { createGeography } from './geography.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
@@ -162,56 +163,13 @@ app.on('update', dt => {
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
   const far = QUALITY[level].view * 1.6;
-  drawMap();
   for (const tile of fine) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < DETAIL[level];
   for (const tile of tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < far;
   let near = '', best = 40;
   for (const n of named) for (const q of n.pts) { const d = Math.hypot(q[0] - px, q[1] - pz); if (d < best) { best = d; near = n.name; } }
   for (const tile of hills) tile.e.enabled = $('wx').textContent !== 'Fog';
-  $('info').textContent = `${elevation.real ? 'Altitude ' + Math.round(py + world.base) + ' m (real elevation)' : 'FLAT: elevation failed to load'}\n${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
+  $('info').textContent = `${geography.update(px, pz, facing)}\n${elevation.real ? 'Altitude ' + Math.round(py + world.base) + ' m (real elevation)' : 'FLAT: elevation failed to load'}\n${level} graphics, ${fps || '…'} fps\nEngine ${pc.version}\nLoaded: ${counts}\nBuildings drawn: ${houses.drawn}\n${houses.summary}${near ? '\nNearby: ' + near : ''}`;
 });
-// North-up map drawn straight from map.json. Tap to enlarge.
-const b = data.boundary, [minX, minZ] = xz([b.north, b.west]), [maxX, maxZ] = xz([b.south, b.east]);
-const SCALE = 0.6, base = document.createElement('canvas');
-base.width = (maxX - minX) * SCALE; base.height = (maxZ - minZ) * SCALE;
-const g = base.getContext('2d');
-const trace = pts => pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo']((p[0] - minX) * SCALE, (p[1] - minZ) * SCALE));
-const fill = (rings, colour) => { g.fillStyle = colour; for (const r of rings) { g.beginPath(); trace(r); g.fill(); } };
-const stroke = (f, colour, w) => { if (!f.geometry) return; g.strokeStyle = colour; g.lineWidth = w; g.beginPath(); trace(f.geometry.filter(Boolean).map(xz)); g.stroke(); };
-g.fillStyle = '#dfe3d3'; g.fillRect(0, 0, base.width, base.height);
-fill(world.water, '#74a9cf'); fill(world.islands, '#dfe3d3');
-for (const f of data.layers.waterways) if (f.tags.waterway) stroke(f, '#2f7fb5', 3);
-fill(data.layers.buildings.filter(f => f.geometry).map(f => f.geometry.filter(Boolean).map(xz)), '#9a7b6a');
-for (const f of data.layers.roads) stroke(f, f.tags.bridge ? '#c0392b' : f.tags.highway === 'trunk' ? '#d98c1f' : '#555', f.tags.highway === 'trunk' ? 6 : f.tags.highway === 'service' ? 1.5 : 3);
-const mini = document.createElement('canvas'), link = document.createElement('a');
-mini.style.cssText = 'position:fixed;border:2px solid #fff;border-radius:8px;z-index:2;touch-action:none';
-link.target = '_blank'; link.textContent = 'Compare on OpenStreetMap';
-link.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;background:#000c;color:#fff;padding:10px;border-radius:8px;display:none';
-document.body.append(mini, link);
-let big = false;
-function size() {
-  const s = big ? Math.min(innerWidth, innerHeight) - 16 : 130;
-  mini.width = mini.height = s;
-  mini.style.width = mini.style.height = s + 'px';
-  Object.assign(mini.style, big ? { left: (innerWidth - s) / 2 + 'px', top: '8px', right: 'auto' } : { left: 'auto', right: '10px', top: '60px' });
-  link.style.display = big ? 'block' : 'none';
-}
-mini.onpointerdown = () => { big = !big; size(); };
-addEventListener('resize', size); size();
-function drawMap() {
-  const c = mini.getContext('2d'), s = mini.width;
-  const x = (px - minX) * SCALE, y = (pz - minZ) * SCALE;
-  // Small map follows you across about 500 m; large map shows the whole area
-  const span = big ? Math.max(base.width, base.height) : 500 * SCALE, k = s / span;
-  const ox = big ? (base.width - span) / 2 : x - span / 2, oy = big ? (base.height - span) / 2 : y - span / 2;
-  c.fillStyle = '#333'; c.fillRect(0, 0, s, s);
-  c.drawImage(base, -ox * k, -oy * k, base.width * k, base.height * k);
-  c.save(); c.translate((x - ox) * k, (y - oy) * k); c.rotate((180 - facing) * Math.PI / 180);
-  c.fillStyle = '#0a5cff'; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 7); c.lineTo(-6, 7); c.fill(); c.restore();
-  c.fillStyle = '#000'; c.font = 'bold 14px sans-serif'; c.fillText('N ↑', 6, 16);
-  const lat = ((b.south + b.north) / 2 - pz / 110574).toFixed(5);
-  const lon = ((b.west + b.east) / 2 + px / (111320 * Math.cos((b.south + b.north) / 2 * Math.PI / 180))).toFixed(5);
-  link.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
-}
+const geography = createGeography(data, world);
 app.start();
 $('msg').style.display = 'none';

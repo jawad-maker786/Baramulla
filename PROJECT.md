@@ -21,3 +21,5 @@ Building styles (buildings.js): taq, dhajji, modern, concrete, shop, apartment, 
 Area: centre 34.209, 74.347, about 3.7 x 3.5 km (setup.html). Coordinates: x = east, z = south, metres. Ground is still flat (no elevation). Tap the corner map to check positions against OpenStreetMap.
 
 terrain.js loads real elevation at run time (AWS Terrain Tiles z13 near, z11 distant; source detail about 30 m). River surface is a fitted plane, riverbed and banks are shaped, ground colours are inferred from slope and buildings.
+
+geography.js: town sides from the river line (right bank = old town), labels only from names in map.json, minimap and geography report (tap the minimap). No neighbourhood or landmark positions are hard-coded.
