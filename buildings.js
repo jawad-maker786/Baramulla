@@ -55,6 +55,12 @@ export function buildBuildings(app, data, ground) {
     const p = (f.geometry || []).filter(Boolean).map(xz), main = /trunk|primary|secondary|tertiary/.test(f.tags.highway);
     for (let i = 1; i < p.length; i++) roads.push({ a: p[i - 1], b: p[i], main });
   }
+  const cells = new Map();
+  for (const s of roads)
+    for (let i = Math.floor(Math.min(s.a[0], s.b[0]) / 60) - 1; i <= Math.floor(Math.max(s.a[0], s.b[0]) / 60) + 1; i++)
+      for (let j = Math.floor(Math.min(s.a[1], s.b[1]) / 60) - 1; j <= Math.floor(Math.max(s.a[1], s.b[1]) / 60) + 1; j++) {
+        const k = i + ',' + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(s);
+      }
   const tagged = (data.layers.other || []).filter(f => f.tags.amenity).map(f => {
     const g = f.lat !== undefined ? [[f.lat, f.lon]] : (f.geometry || []).filter(Boolean);
     if (!g.length) return null;
@@ -83,7 +89,7 @@ export function buildBuildings(app, data, ground) {
       const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [d[1] * out, -d[0] * out];
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       let road = 1e9, main = 1e9;
-      for (const s of roads) { const k = segDist(mx, mz, s.a, s.b)[0]; if (k < road) road = k; if (s.main && k < main) main = k; }
+      for (const s of cells.get(Math.floor(mx / 60) + ',' + Math.floor(mz / 60)) || []) { const k = segDist(mx, mz, s.a, s.b)[0]; if (k < road) road = k; if (s.main && k < main) main = k; }
       return { a, b, i, len, d, n, road, main };
     });
     const usable = edges.filter(e => e.len > 3);

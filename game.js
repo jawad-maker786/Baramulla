@@ -12,6 +12,9 @@ const QUALITY = {
   Ultra: { ratio: 2, view: 900, shadow: 2048, shadowDistance: 130, drops: 3000 }
 };
 
+// Name each stage on screen (and let it paint) before doing the work
+const step = async text => { window.stage = text; $('msg').textContent = text + '…'; await new Promise(r => setTimeout(r, 50)); };
+await step('1/5 Reading map.json');
 const res = await fetch('./map.json');
 if (!res.ok) throw new Error('map.json not found next to index.html (' + res.status + ')');
 const data = await res.json();
@@ -27,8 +30,13 @@ const camera = new pc.Entity();
 camera.addComponent('camera', { fov: 65, nearClip: 0.5 });
 app.root.addChild(camera);
 
-const elevation = await loadElevation(data.boundary);
-const world = buildWorld(app, data, elevation), houses = buildBuildings(app, data, world.h);
+await step('2/5 Downloading elevation (up to 30 seconds)');
+const elevation = await Promise.race([loadElevation(data.boundary), new Promise(r => setTimeout(() => r({ real: false, near: () => 0, far: () => 0 }), 30000))]);
+await step('3/5 Building terrain, roads and river');
+const world = buildWorld(app, data, elevation);
+await step('4/5 Building houses');
+const houses = buildBuildings(app, data, world.h);
+await step('5/5 Preparing graphics');
 const hills = world.far.build(app, false);
 world.batch.build(app, false);
 const tiles = houses.batch.build(app, true);

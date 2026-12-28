@@ -103,6 +103,37 @@ function triangulate(r) {
   return out;
 }
 
+// Keep only the part of a ring that is inside the playable box
+function clip(r, x0, z0, x1, z1) {
+  for (const [axis, limit, sign] of [[0, x0, 1], [0, x1, -1], [1, z0, 1], [1, z1, -1]]) {
+    const out = [];
+    r.forEach((b, i) => {
+      const a = r[(i + r.length - 1) % r.length], ina = (a[axis] - limit) * sign >= 0, inb = (b[axis] - limit) * sign >= 0;
+      if (ina !== inb) { const t = (limit - a[axis]) / (b[axis] - a[axis]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      if (inb) out.push(b);
+    });
+    r = out;
+  }
+  return r;
+}
+// Point-in-polygon that only tests edges crossing the point's 20 m row
+function region(list) {
+  const rows = new Map();
+  list.forEach((r, n) => r.forEach((a, i) => {
+    const b = r[(i + 1) % r.length];
+    for (let k = Math.floor(Math.min(a[1], b[1]) / 20); k <= Math.floor(Math.max(a[1], b[1]) / 20); k++) {
+      if (!rows.has(k)) rows.set(k, []);
+      rows.get(k).push([a, b, n]);
+    }
+  }));
+  return (x, z) => {
+    const hit = new Set();
+    for (const [a, b, n] of rows.get(Math.floor(z / 20)) || [])
+      if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) hit.has(n) ? hit.delete(n) : hit.add(n);
+    return hit.size > 0;
+  };
+}
+
 const WIDTH = { trunk: 11, primary: 10, secondary: 9, tertiary: 7.5, residential: 5.5, unclassified: 5.5, service: 3.5 };
 const UP = [0, 1, 0], STEP = 20;
 const length = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
@@ -146,25 +177,27 @@ export function buildWorld(app, data, elevation) {
   const asphalt = M('#4a4b4d', 14000), path = M('#8d8272', 14000), blue = M('#476f6c', 1500, 0.8), rail = M('#a9a69d', 3000);
   const wood = M('#3f5236', 20000), farRock = M('#7d8490', 6000), farWood = M('#566b6a', 9000), farField = M('#848b72', 6000);
 
+  const bounds = data.boundary, [x0, z0] = xz([bounds.north, bounds.west]), [x1, z1] = xz([bounds.south, bounds.east]);
+  const within = (x, z) => x > x0 - 400 && x < x1 + 400 && z > z0 - 400 && z < z1 + 400;
   // Water areas (outer rings), islands, and river centre lines not covered by an area
   for (const f of data.layers.waterways) {
     if (!(f.tags.natural === 'water' || f.tags.waterway === 'riverbank')) continue;
     for (const [list, out] of [[rings(f), water], [(f.members || []).filter(m => m.role === 'inner' && m.geometry).map(m => m.geometry), islands]])
       for (const g of list) {
-        const r = g.filter(Boolean).map(xz);
+        let r = g.filter(Boolean).map(xz);
         if (String(r[0]) === String(r[r.length - 1])) r.pop();
+        r = clip(r, x0 - 400, z0 - 400, x1 + 400, z1 + 400);
         if (r.length > 2) out.push(r);
       }
   }
+  const inWater = region(water), onIsland = region(islands);
   for (const f of data.layers.waterways) {
     if (!f.tags.waterway || !f.geometry || f.tags.waterway === 'riverbank') continue;
     const p = dense(f.geometry.filter(Boolean).map(xz)), w = parseFloat(f.tags.width) || (f.tags.waterway === 'river' ? 70 : 4);
-    for (let i = 1; i < p.length; i++) if (!water.some(r => inside((p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2, r))) rivers.push({ a: p[i - 1], b: p[i], w, stream: f.tags.waterway !== 'river' });
+    for (let i = 1; i < p.length; i++) if (within(...p[i]) && !inWater((p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2)) rivers.push({ a: p[i - 1], b: p[i], w, stream: f.tags.waterway !== 'river' });
   }
 
   // River surface: a gently sloping plane fitted to the elevation along the mapped water
-  const bounds = data.boundary, [x0, z0] = xz([bounds.north, bounds.west]), [x1, z1] = xz([bounds.south, bounds.east]);
-  const within = (x, z) => x > x0 - 300 && x < x1 + 300 && z > z0 - 300 && z < z1 + 300;
   const samples = [...water.flat(), ...rivers.filter(r => !r.stream).map(r => r.a)].filter(p => within(...p));
   let plane = () => -1e4;
   if (samples.length) {
@@ -177,7 +210,14 @@ export function buildWorld(app, data, elevation) {
   }
   const base = elevation.near(...xz([34.2080982, 74.3425554]));
   const level = (x, z) => plane(x, z) - base;
-  const isWet = (x, z) => !islands.some(r => inside(x, z, r)) && (water.some(r => inside(x, z, r)) || rivers.some(r => !r.stream && segDist(x, z, r.a, r.b)[0] < r.w / 2));
+  // River segments sorted into 50 m cells so lookups stay fast
+  const cells = new Map();
+  for (const r of rivers) if (!r.stream)
+    for (let i = Math.floor((Math.min(r.a[0], r.b[0]) - r.w / 2) / 50); i <= Math.floor((Math.max(r.a[0], r.b[0]) + r.w / 2) / 50); i++)
+      for (let j = Math.floor((Math.min(r.a[1], r.b[1]) - r.w / 2) / 50); j <= Math.floor((Math.max(r.a[1], r.b[1]) + r.w / 2) / 50); j++) {
+        const k = i + ',' + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(r);
+      }
+  const isWet = (x, z) => !onIsland(x, z) && (inWater(x, z) || (cells.get(Math.floor(x / 50) + ',' + Math.floor(z / 50)) || []).some(r => segDist(x, z, r.a, r.b)[0] < r.w / 2));
 
   // Terrain grid. Outer 200 m blends into the distant mesh so there is no seam
   const gx = x0 - 400, gz = z0 - 400, cols = Math.ceil((x1 - x0 + 800) / STEP) + 1, rows = Math.ceil((z1 - z0 + 800) / STEP) + 1;

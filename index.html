@@ -46,7 +46,7 @@ try {
 } catch (e) {
   clearTimeout(slow);
   msg.style.display = 'block';
-  msg.textContent = 'Could not start: ' + now + ' failed.\n' + e.message;
+  msg.textContent = 'Could not start: ' + now + ' failed' + (window.stage ? ' at stage ' + window.stage : '') + '.\n' + e.message;
 }
 </script>
 <noscript>JavaScript is turned off.</noscript>
