@@ -30,11 +30,11 @@ export function createWeather(app, camera) {
     sun.light.intensity = kind === 'Clear' ? power : power * 0.55;
     app.scene.ambientLight = new pc.Color().fromString(amb);
     camera.camera.clearColor = colour;
-    camera.camera.farClip = view + 50;
+    camera.camera.farClip = view * 2.5;
     app.scene.fog.type = pc.FOG_LINEAR;
     app.scene.fog.color = colour;
-    app.scene.fog.start = kind === 'Fog' ? 5 : view * 0.45;
-    app.scene.fog.end = kind === 'Fog' ? 80 : view;
+    app.scene.fog.start = kind === 'Fog' ? 5 : view;
+    app.scene.fog.end = kind === 'Fog' ? 80 : view * 2.4;
   }
   let fall = 0;
   return {

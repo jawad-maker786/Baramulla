@@ -48,8 +48,8 @@ const LAYERS = [
   ['waterways', 'Rivers and water', ['nwr["waterway"]', 'nwr["natural"="water"]']],
   ['other', 'Other mapped features', ['nwr["amenity"]', 'nwr["tourism"]', 'nwr["historic"]', 'nwr["leisure"]', 'nwr["landuse"]', 'nwr["natural"]["natural"!="water"]', 'nwr["man_made"]["man_made"!="bridge"]', 'nwr["railway"]', 'nwr["barrier"]', 'nwr["office"]', 'nwr["craft"]', 'nwr["place"]', 'node["highway"]']]
 ];
-const HALF = { lat: 0.010, lon: 0.0135 };
-let center = { lat: 34.202, lon: 74.348 };
+const HALF = { lat: 0.016, lon: 0.020 };
+let center = { lat: 34.209, lon: 74.347 };
 let results = {}, mapData = null, busy = false;
 const $ = id => document.getElementById(id);
 
@@ -74,7 +74,7 @@ function drawMap() {
   out += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="#d11" stroke-width="3"/>`;
   $('map').setAttribute('viewBox', v.join(' '));
   $('map').innerHTML = out;
-  $('bounds').textContent = `Boundary: south ${b.south}, west ${b.west}, north ${b.north}, east ${b.east} (about 2.5 km wide by 2.2 km tall).`;
+  $('bounds').textContent = `Boundary: south ${b.south}, west ${b.west}, north ${b.north}, east ${b.east} (about 3.7 km wide by 3.5 km tall).`;
 }
 
 // Keep OpenStreetMap coordinates exactly as received, as [lat, lon]

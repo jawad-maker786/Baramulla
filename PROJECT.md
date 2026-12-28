@@ -17,3 +17,5 @@ Adaptive graphics changes resolution, view distance, shadows and particle count 
 Shops and 'other' features have no 3D models yet; named ones show as 'Nearby' text.
 
 Building styles (buildings.js): taq, dhajji, modern, concrete, shop, apartment, public, worship. Public and worship only from OSM tags. Other types are assigned by footprint size, road distance and a fixed per-building choice; they are not surveyed.
+
+Area: centre 34.209, 74.347, about 3.7 x 3.5 km (setup.html). Coordinates: x = east, z = south, metres. Ground is still flat (no elevation). Tap the corner map to check positions against OpenStreetMap.

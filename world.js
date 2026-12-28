@@ -115,16 +115,28 @@ function ribbon(batch, mat, pts, width, height) {
       [[0, run / 8], [0, (run + len) / 8], [1, (run + len) / 8], [1, run / 8]], UP);
     run += len;
   }
+  let at = 0;
+  pts.forEach((c, i) => {
+    if (i) at += Math.hypot(c[0] - pts[i - 1][0], c[1] - pts[i - 1][1]);
+    const y = height(at) - 0.001, r = width / 2;
+    for (let k = 0; k < 10; k++) {
+      const a = k * Math.PI / 5, b = a + Math.PI / 5;
+      batch.tri(mat, [[c[0], y, c[1]], [c[0] + Math.cos(a) * r, y, c[1] + Math.sin(a) * r], [c[0] + Math.cos(b) * r, y, c[1] + Math.sin(b) * r]], [[0.5, 0.5], [0.6, 0.5], [0.5, 0.6]], UP);
+    }
+  });
 }
 const length = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
 const lift = (d, total) => 0.12 + Math.max(0, Math.min(1, d / 10, (total - d) / 10)) * 1.6;
 
 export function buildWorld(app, data) {
-  const dev = app.graphicsDevice, batch = new Batch(), water = [], rivers = [], bridges = [];
+  const dev = app.graphicsDevice, batch = new Batch(), water = [], rivers = [], bridges = [], islands = [];
   const grass = material(dev, speckle('#667a45', 1800)), asphalt = material(dev, speckle('#45474a'));
   const path = material(dev, speckle('#8d8272')), blue = material(dev, speckle('#3f6f78', 300), 128, 0.75);
   const rail = material(dev, speckle('#a9a69d'));
-  for (let x = -2000; x < 2000; x += 100) for (let z = -1600; z < 1600; z += 100)
+  const all = data.layers.roads.flatMap(r => (r.geometry || []).filter(Boolean).map(xz));
+  const low = i => Math.floor(all.reduce((m, p) => Math.min(m, p[i]), -2000) / 100) * 100 - 200;
+  const high = i => Math.ceil(all.reduce((m, p) => Math.max(m, p[i]), 2000) / 100) * 100 + 200;
+  for (let x = low(0); x < high(0); x += 100) for (let z = low(1); z < high(1); z += 100)
     batch.quad(grass, [[x, 0, z], [x + 100, 0, z], [x + 100, 0, z + 100], [x, 0, z + 100]], [[0, 0], [20, 0], [20, 20], [0, 20]], UP);
 
   for (const f of data.layers.waterways) {
@@ -138,13 +150,23 @@ export function buildWorld(app, data) {
       for (const t of triangulate(r)) batch.tri(blue, t.map(p => [p[0], 0.06, p[1]]), t.map(p => [p[0] / 20, p[1] / 20]), UP);
     }
   }
+  for (const f of data.layers.waterways) for (const m of f.members || []) {
+    if (m.role !== 'inner' || !m.geometry) continue;
+    const r = m.geometry.filter(Boolean).map(xz);
+    if (r.length < 4 || String(r[0]) !== String(r[r.length - 1])) continue;
+    r.pop(); islands.push(r);
+    for (const t of triangulate(r)) batch.tri(grass, t.map(p => [p[0], 0.08, p[1]]), t.map(p => [p[0] / 5, p[1] / 5]), UP);
+  }
   for (const f of data.layers.waterways) {
     if (!f.tags.waterway || !f.geometry || f.tags.waterway === 'riverbank') continue;
-    const p = f.geometry.filter(Boolean).map(xz), mid = p[p.length >> 1];
-    if (water.some(r => inside(mid[0], mid[1], r))) continue;
+    const p = f.geometry.filter(Boolean).map(xz);
     // Width is an estimate unless OpenStreetMap supplies one
     const w = parseFloat(f.tags.width) || (f.tags.waterway === 'river' ? 70 : 4);
-    rivers.push({ p, w }); ribbon(batch, blue, p, w, () => 0.05);
+    for (let i = 1; i < p.length; i++) {
+      const seg = [p[i - 1], p[i]], mx = (seg[0][0] + seg[1][0]) / 2, mz = (seg[0][1] + seg[1][1]) / 2;
+      if (water.some(r => inside(mx, mz, r))) continue;
+      rivers.push({ p: seg, w }); ribbon(batch, blue, seg, w, () => 0.05);
+    }
   }
   data.layers.roads.forEach((f, n) => {
     if (!f.geometry) return;
@@ -178,6 +200,6 @@ export function buildWorld(app, data) {
     }
     return null;
   }
-  const wet = (x, z) => water.some(r => inside(x, z, r)) || rivers.some(r => r.p.some((q, i) => i && segDist(x, z, r.p[i - 1], q)[0] < r.w / 2));
-  return { batch, bridgeAt, wet };
+  const wet = (x, z) => !islands.some(r => inside(x, z, r)) && water.some(r => inside(x, z, r)) || rivers.some(r => r.p.some((q, i) => i && segDist(x, z, r.p[i - 1], q)[0] < r.w / 2));
+  return { batch, bridgeAt, wet, water, islands };
 }
