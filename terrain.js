@@ -1,6 +1,53 @@
 // Real elevation: AWS Terrain Tiles (Mapzen "terrarium" PNGs; SRTM and other public DEMs)
 const URL_BASE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
 
+// Read the PNG bytes directly. Reading pixels back from a canvas can be altered by the
+// browser (privacy protection adds noise), and 1 step of red here equals 256 m of height
+async function decodePNG(buffer) {
+  const v = new DataView(buffer), idat = [];
+  let width = 0, height = 0, bpp = 0;
+  for (let at = 8; at < buffer.byteLength;) {
+    const size = v.getUint32(at), type = String.fromCharCode(...new Uint8Array(buffer, at + 4, 4));
+    if (type === 'IHDR') {
+      width = v.getUint32(at + 8); height = v.getUint32(at + 12);
+      const depth = v.getUint8(at + 16), colour = v.getUint8(at + 17), interlace = v.getUint8(at + 20);
+      if (depth !== 8 || (colour !== 2 && colour !== 6) || interlace) throw new Error('unexpected elevation PNG format');
+      bpp = colour === 2 ? 3 : 4;
+    }
+    if (type === 'IDAT') idat.push(new Uint8Array(buffer, at + 8, size));
+    at += size + 12;
+  }
+  const raw = new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const row = width * bpp, px = new Uint8Array(row * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (row + 1)];
+    for (let x = 0; x < row; x++) {
+      const k = y * row + x, a = x >= bpp ? px[k - bpp] : 0, b = y ? px[k - row] : 0, c = y && x >= bpp ? px[k - row - bpp] : 0;
+      let p = 0;
+      if (filter === 1) p = a;
+      else if (filter === 2) p = b;
+      else if (filter === 3) p = (a + b) >> 1;
+      else if (filter === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      px[k] = raw[y * (row + 1) + 1 + x] + p;
+    }
+  }
+  return Float32Array.from({ length: width * height }, (_, i) => px[i * bpp] * 256 + px[i * bpp + 1] + px[i * bpp + 2] / 256 - 32768);
+}
+
+// Safety net for faulty source samples: replace only a value more than 150 m away
+// from the middle value of its neighbours. Real ridges and slopes are left as they are
+function repair(h) {
+  const out = h.slice();
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const n = [];
+    for (let j = Math.max(0, y - 1); j <= Math.min(255, y + 1); j++)
+      for (let i = Math.max(0, x - 1); i <= Math.min(255, x + 1); i++) n.push(h[j * 256 + i]);
+    const mid = n.sort((a, b) => a - b)[n.length >> 1];
+    if (Math.abs(h[y * 256 + x] - mid) > 150) out[y * 256 + x] = mid;
+  }
+  return out;
+}
+
 async function dem(z, south, west, north, east) {
   const n = 256 * 2 ** z;
   const X = lon => (lon + 180) / 360 * n;
@@ -11,16 +58,12 @@ async function dem(z, south, west, north, east) {
       jobs.push((async () => {
         const res = await fetch(`${URL_BASE}${z}/${x}/${y}.png`, { signal: AbortSignal.timeout(20000) });
         if (!res.ok) throw new Error('elevation tile ' + res.status);
-        const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-        const c = document.createElement('canvas'); c.width = c.height = 256;
-        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
-        tiles.set(x + ',' + y, g.getImageData(0, 0, 256, 256).data);
+        tiles.set(x + ',' + y, repair(await decodePNG(await res.arrayBuffer())));
       })());
   await Promise.all(jobs);
   const at = (i, j) => {
     const d = tiles.get(Math.floor(i / 256) + ',' + Math.floor(j / 256)); if (!d) return null;
-    const k = ((j & 255) * 256 + (i & 255)) * 4;
-    return d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768;
+    return d[(j & 255) * 256 + (i & 255)];
   };
   return (lat, lon) => {
     const x = X(lon) - 0.5, y = Y(lat) - 0.5, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
