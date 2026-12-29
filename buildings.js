@@ -41,7 +41,7 @@ const openings = (g, s) => {
 
 const hash = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
-export function buildBuildings(app, data, ground, side = () => null) {
+export function buildBuildings(app, data, ground, side = () => null, skip = new Set()) {
   const shops = [], yards = [];
   let drop = 0;
   const dev = app.graphicsDevice, batch = new Batch(), detail = new Batch(), lod = new Batch(), grid = new Map(), done = new Set(), types = {};
@@ -263,7 +263,7 @@ export function buildBuildings(app, data, ground, side = () => null) {
     // Floor sits at the highest ground under the footprint
     const ys = r.flatMap((p, i) => { const q = r[(i + 1) % r.length]; return [ground(...p), ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)]; });
     batch.lift = detail.lift = Math.max(...ys); drop = Math.min(...ys) - batch.lift;
-    building(r, f, +f.id.split('/')[1] % 100000);
+    if (!skip.has(f.id)) building(r, f, +f.id.split('/')[1] % 100000); // landmarks are built in landmarks.js
     // Register footprint walls for collision in every 10 m cell they touch
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length];

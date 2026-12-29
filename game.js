@@ -5,6 +5,7 @@ import { createWeather } from './weather.js';
 import { loadElevation } from './terrain.js';
 import { createGeography } from './geography.js';
 import { buildStreet } from './street.js';
+import { modelled, buildLandmarks, createInspector } from './landmarks.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
@@ -38,7 +39,11 @@ await step('3/5 Building terrain, roads and river');
 const world = buildWorld(app, data, elevation);
 await step('4/5 Building houses');
 const geography = createGeography(data, world);
-const houses = buildBuildings(app, data, world.h, geography.side);
+// The game still runs if landmarks.json is missing
+const places = await fetch('./landmarks.json').then(r => r.ok ? r.json() : { landmarks: [] }).then(j => j.landmarks);
+const houses = buildBuildings(app, data, world.h, geography.side, new Set(modelled(places).map(e => e.buildingId)));
+buildLandmarks(app, data, places, world.h);
+const inspector = createInspector(app, data, places, world.h);
 await step('Adding shops and streets');
 const street = buildStreet(app, data, world, houses);
 // How far street objects are drawn at each graphics level
@@ -170,6 +175,7 @@ app.on('update', dt => {
   camera.lookAt(px, py + 1.5, pz);
   weather.update(dt, camera.getPosition());
   const full = QUALITY[level].full;
+  inspector.update(px, pz);
   for (const tile of street.tiles) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < STREET[level];
   for (const tile of fine) tile.e.enabled = Math.hypot(tile.x - px, tile.z - pz) < DETAIL[level];
   // Each 200 m block shows either its detailed or its simple version, so nothing disappears

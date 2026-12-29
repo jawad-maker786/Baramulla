@@ -1,0 +1,137 @@
+{
+ "note": "Add \"model\" only from reference photos, e.g. {\"floors\":3,\"wall\":\"#aabbcc\",\"roof\":\"#883322\",\"roofType\":\"hip\",\"entranceEdge\":0}",
+ "landmarks": [
+  {
+   "name": "St. Joseph's Hospital",
+   "category": "hospital",
+   "lat": 34.2036558,
+   "lon": 74.3520623,
+   "osmId": "node/6911120372",
+   "buildingId": "way/738104607",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Govt. Degree College for Women Baramulla",
+   "category": "college",
+   "lat": 34.2054659,
+   "lon": 74.3441269,
+   "osmId": "node/12876991801",
+   "buildingId": null,
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Government Medical College (GMC) Baramulla",
+   "category": "college",
+   "lat": 34.2041238,
+   "lon": 74.3649602,
+   "osmId": "node/8088236186",
+   "buildingId": "way/737606050",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "District Maternity and Children Hospital",
+   "category": "hospital",
+   "lat": 34.20869,
+   "lon": 74.343983,
+   "osmId": "node/7668544110",
+   "buildingId": "way/821303904",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Baramulla District Hospital Blood Bank",
+   "category": "health",
+   "lat": 34.2038566,
+   "lon": 74.3650308,
+   "osmId": "node/6906111652",
+   "buildingId": "way/737606050",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Gurdwara Sahib Patshahi",
+   "category": "religious",
+   "lat": 34.2107286,
+   "lon": 74.3320826,
+   "osmId": "node/9432823323",
+   "buildingId": null,
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Altaf Nursing Home",
+   "category": "hospital",
+   "lat": 34.2066948,
+   "lon": 74.341186,
+   "osmId": "node/6911120378",
+   "buildingId": "way/738104608",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Masjid Sharief Hospital",
+   "category": "hospital",
+   "lat": 34.2023137,
+   "lon": 74.364661,
+   "osmId": "node/7668544129",
+   "buildingId": "way/821303855",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Dr. Ab Aziz Makai ENT Clinic",
+   "category": "clinic",
+   "lat": 34.2078833,
+   "lon": 74.343133,
+   "osmId": "node/7668544090",
+   "buildingId": "way/821303918",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Dr. Abdul Ahad",
+   "category": "clinic",
+   "lat": 34.2092562,
+   "lon": 74.3428529,
+   "osmId": "node/7668544100",
+   "buildingId": "way/821303914",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Ortho Neuro Physiotherapy",
+   "category": "clinic",
+   "lat": 34.2064068,
+   "lon": 74.3484076,
+   "osmId": "node/7668544111",
+   "buildingId": "way/821303843",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  },
+  {
+   "name": "Oral Dental Clinic",
+   "category": "clinic",
+   "lat": 34.2069836,
+   "lon": 74.3641213,
+   "osmId": "node/7668544101",
+   "buildingId": "way/821303898",
+   "source": "OpenStreetMap (map.json)",
+   "status": "position mapped; appearance unverified",
+   "model": null
+  }
+ ]
+}
