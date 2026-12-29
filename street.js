@@ -14,10 +14,10 @@ const SIGNS = [
 ];
 const atlas = (g, s) => SIGNS.forEach(([en, ur, bg, ink], i) => {
   const w = s / 2, h = s / 8, x = (i % 2) * w, y = (i >> 1) * h;
-  g.fillStyle = bg; g.fillRect(x, y, w, h); g.strokeStyle = ink; g.lineWidth = 4; g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  g.fillStyle = bg; g.fillRect(x, y, w, h); g.strokeStyle = ink; g.lineWidth = 9; g.strokeRect(x + 12, y + 12, w - 24, h - 24);
   g.fillStyle = ink; g.textAlign = 'center';
-  g.font = `bold 44px ${i % 3 ? 'sans-serif' : 'serif'}`; g.direction = 'rtl'; g.fillText(ur, x + w / 2, y + 58, w - 30);
-  g.direction = 'ltr'; g.font = `bold 36px ${i % 2 ? 'serif' : 'sans-serif'}`; g.fillText(en, x + w / 2, y + 104, w - 30);
+  g.font = `bold 100px ${i % 3 ? 'sans-serif' : 'serif'}`; g.direction = 'rtl'; g.fillText(ur, x + w / 2, y + 120, w - 60);
+  g.direction = 'ltr'; g.font = `bold 78px ${i % 2 ? 'serif' : 'sans-serif'}`; g.fillText(en, x + w / 2, y + 218, w - 60);
 });
 const hash = n => { const x = Math.sin(n * 78.233) * 43758.5453; return x - Math.floor(x); };
 
@@ -26,7 +26,7 @@ export function buildStreet(app, data, world, houses) {
   const M = (c, n, gloss) => material(dev, speckle(c, n || 700), 128, gloss);
   const concrete = M('#a9a59b', 1400), dark = M('#2c2f31', 500, 0.4), wood = M('#74502e', 900), brick = M('#9c5a42', 1200);
   const red = M('#a53a30'), blue = M('#2d5f95'), yellow = M('#d59a26'), green = M('#4f7f35'), lamp = M('#fff2b8', 100, 0.7);
-  const sign = material(dev, atlas, 1024, 0.3), goods = [red, yellow, green, wood];
+  const sign = material(dev, atlas, 2048, 0.1), goods = [red, yellow, green, wood];
   const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
   // A box from a local frame: origin o, direction d along it, normal n away from it
@@ -40,15 +40,18 @@ export function buildStreet(app, data, world, houses) {
   function board(i, o, d, n, u0, u1, y0, y1, v) {
     const P = (u, y) => [o[0] + d[0] * u + n[0] * v, y, o[1] + d[1] * u + n[1] * v];
     if (n[1] * d[0] - n[0] * d[1] < 0) [u0, u1] = [u1, u0];
-    const x = (i % 2) / 2, t = 1 - (i >> 1) / 8;
-    batch.quad(sign, [P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1)], [[x, t - 0.125], [x + 0.5, t - 0.125], [x + 0.5, t], [x, t]], [n[0], 0, n[1]]);
+    const x = (i % 2) / 2, top = (i >> 1) / 8, bottom = top + 0.125;
+    batch.quad(sign, [P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1)], [[x, bottom], [x + 0.5, bottom], [x + 0.5, top], [x, top]], [n[0], 0, n[1]]);
   }
+
+  const chai = Object.values(data.layers).flat().filter(f => /noon ?chai|chai gali/i.test(f.tags.name || ''))
+    .flatMap(f => (f.lat !== undefined ? [[f.lat, f.lon]] : (f.geometry || []).filter(Boolean)).map(xz));
 
   // Shops: one unit about every 3 m, each with its own sign and display
   for (const s of houses.shops) {
-    const units = Math.max(1, Math.round(s.len / 3.2)), w = s.len / units, y = s.y, top = y + s.fh * 0.8;
+    const units = s.units, w = s.len / units, y = s.y, top = y + s.fh * 0.8;
     for (let k = 0; k < units; k++) {
-      const u = k * w, r = hash(s.seed + k * 7), kind = Math.floor(r * SIGNS.length);
+      const u = k * w, r = hash(s.seed + k * 7), kind = chai.some(c => Math.hypot(c[0] - s.a[0], c[1] - s.a[1]) < 70) ? (k % 2 ? 14 : 0) : Math.floor(r * SIGNS.length);
       box(dark, s.a, s.d, s.n, u + 0.12, u + w - 0.12, top + 0.33, top + 0.99, 0.11, 0.15);
       board(kind, s.a, s.d, s.n, u + 0.18, u + w - 0.18, top + 0.37, top + 0.95, 0.17);
       box(concrete, s.a, s.d, s.n, u + 0.2, u + w - 0.2, y - 0.3, y + 0.12, 0, 0.55); // step
@@ -109,7 +112,7 @@ export function buildStreet(app, data, world, houses) {
         last = top; count++;
         // Vendor stall beside some stretches of main road
         const s = [o[0] + n[0] * 1.6 + d[0] * 4, o[1] + n[1] * 1.6 + d[1] * 4];
-        if (main && hash(count) < 0.18 && clear(...s, 1.3, null)) {
+        if (main && hash(count) < 0.3 && houses.shops.some(h => Math.hypot(h.a[0] - s[0], h.a[1] - s[1]) < 14) && clear(...s, 1.3, null)) {
           const sy = world.h(...s), tarp = [red, blue, yellow, green][count % 4];
           box(wood, s, d, n, -1, 1, sy + 0.55, sy + 0.85, -0.5, 0.5);
           for (const pu of [-0.95, 0.95]) for (const pv of [-0.45, 0.45]) box(dark, s, d, n, pu - 0.03, pu + 0.03, sy, sy + 2.1, pv - 0.03, pv + 0.03);

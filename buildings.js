@@ -69,6 +69,9 @@ export function buildBuildings(app, data, ground, side = () => null) {
     return { tags: f.tags, x: p.reduce((s, q) => s + q[0], 0) / p.length, z: p.reduce((s, q) => s + q[1], 0) / p.length };
   }).filter(Boolean);
 
+  const centres = data.layers.buildings.flatMap(f => f.geometry ? [xz(f.geometry[0])] : []);
+  const crowd = p => centres.filter(c => Math.abs(c[0] - p[0]) < 35 && Math.abs(c[1] - p[1]) < 35).length;
+
   function classify(tags, r, area, seed, roadDist) {
     const inside = (x, z) => r.reduce((hit, a, i) => { const b = r[(i + 1) % r.length]; return a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] ? !hit : hit; }, false);
     const t = { ...tags, ...(tagged.find(q => inside(q.x, q.z)) || {}).tags };
@@ -77,7 +80,7 @@ export function buildBuildings(app, data, ground, side = () => null) {
     if (/school|college|university|hospital|public|government|civic|office|police|bank|clinic/.test(all)) return 'public';
     if (/commercial|retail|shop|market/.test(all)) return 'shop';
     if (/apartments|hotel/.test(all)) return 'apartment';
-    if (GUESS_SHOPFRONTS && roadDist < 16 && area < 260 && hash(seed + 1) < 0.75) return 'shop';
+    if (GUESS_SHOPFRONTS && roadDist < 16 && crowd(r[0]) >= 6 && area < 260 && hash(seed + 1) < 0.75) return 'shop';
     if (area > 260) return 'apartment';
     // Town character: more traditional styles on the old-town bank, more modern ones across the river
     const s = side(r[0][0], r[0][1]);
@@ -112,6 +115,8 @@ export function buildBuildings(app, data, ground, side = () => null) {
       public:    { floors: 2, fh: 3.8, wall: ['brick', 'cream'], win: 4, ww: 1.2, wh: 2.5, bay: 2.8, roof: 'hip' },
       worship:   { floors: 2, fh: 3.5, wall: ['white', 'brick'], win: 4, ww: 1.1, wh: 2.3, bay: 2.6, roof: 'tier' }
     }[type];
+    const old = side(r[0][0], r[0][1]) === 'old';
+    if (type === 'shop') { S.bay = old ? 2.3 : 3.5; S.ww = old ? 0.9 : 1.3; if (old && hash(seed + 8) < 0.7) S.floors = 3; }
     const floors = Math.max(1, Math.round(parseFloat(f.tags['building:levels']) || S.floors));
     const h = parseFloat(f.tags.height) || floors * S.fh, fh = h / floors;
     const wall = pick(S.wall, 4), roof = pick(['red', 'green', 'silver'], 5);
@@ -127,8 +132,8 @@ export function buildBuildings(app, data, ground, side = () => null) {
     const face = (b, m, e, u0, u1, y0, y1, o, uv) => b.quad(m, [P(e, u0, y0, o), P(e, u1, y0, o), P(e, u1, y1, o), P(e, u0, y1, o)],
       uv || [[u0 / 3, y0 / 3], [u1 / 3, y0 / 3], [u1 / 3, y1 / 3], [u0 / 3, y1 / 3]], [e.n[0], 0, e.n[1]]);
     const open = (e, cell, u, y, w, ht, o = 0.04) => {
-      const x = (cell % 4) / 4, v = cell < 4 ? 0.5 : 0;
-      face(batch, mat.open, e, u - w / 2, u + w / 2, y, y + ht, o, [[x, v], [x + 0.25, v], [x + 0.25, v + 0.5], [x, v + 0.5]]);
+      const x = (cell % 4) / 4, v = cell < 4 ? 0 : 0.5; // row 0 of the atlas is at v = 0
+      face(batch, mat.open, e, u - w / 2, u + w / 2, y, y + ht, o, [[x, v + 0.5], [x + 0.25, v + 0.5], [x + 0.25, v], [x, v]]);
     };
     const box = (b, m, e, u0, u1, y0, y1, o0, o1) => {
       face(b, m, e, u0, u1, y0, y1, o1);
@@ -190,7 +195,7 @@ export function buildBuildings(app, data, ground, side = () => null) {
         box(batch, mat.white, e, u0 - 0.2, u1 + 0.2, h - 0.4, h, 0, 1.75);
       }
     }
-    const site = { a: e.a, d: e.d, n: e.n, len: e.len, y: batch.lift, fh, seed };
+    const site = { a: e.a, d: e.d, n: e.n, len: e.len, y: batch.lift, fh, seed, units: Math.max(1, Math.floor(e.len / S.bay)) };
     if (type === 'shop') shops.push(site);
     if (type === 'modern' || type === 'public') yards.push(site);
     if (type === 'shop') { // awning and signboard backing
