@@ -8,30 +8,97 @@ const inRing = (x, z, r) => r.reduce((hit, a, i) => { const b = r[(i + 1) % r.le
 // Only entries that have a buildingId AND a "model" (filled from reference photos) replace a building
 export const modelled = list => list.filter(e => e.buildingId && e.model);
 
-export function buildLandmarks(app, data, list, ground) {
+// Sign texture: top of the canvas is at v = 0
+function signMaterial(dev, en, ur) {
+  return material(dev, (g, s) => {
+    g.fillStyle = '#123a63'; g.fillRect(0, 0, s, s); g.strokeStyle = '#fff'; g.lineWidth = 14; g.strokeRect(14, 14, s - 28, s - 28);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.direction = 'rtl'; g.font = 'bold 170px serif'; if (ur) g.fillText(ur, s / 2, s * 0.3, s - 90);
+    g.direction = 'ltr'; g.font = 'bold 150px sans-serif'; g.fillText(en, s / 2, s * (ur ? 0.72 : 0.5), s - 90);
+  }, 1024, 0.1);
+}
+
+export function buildLandmarks(app, data, list, ground, grounds = []) {
   const batch = new Batch(), dev = app.graphicsDevice, cache = new Map();
-  const paint = (c, gloss = 0.15) => { if (!cache.has(c)) cache.set(c, material(dev, speckle(c, 700), 128, gloss)); return cache.get(c); };
+  const paint = (c, gloss = 0.15) => { if (!cache.has(c)) cache.set(c, material(dev, speckle(c, 900), 128, gloss)); return cache.get(c); };
+  const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  // A frame on the wall from a to b; n points outwards
+  const frame = (a, b, n) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0.01, d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    const P = (u, y, o) => [a[0] + d[0] * u + n[0] * o, y, a[1] + d[1] * u + n[1] * o];
+    const face = (mat, u0, u1, y0, y1, o) => batch.quad(mat, [P(u0, y0, o), P(u1, y0, o), P(u1, y1, o), P(u0, y1, o)], [[0, 0], [(u1 - u0) / 3, 0], [(u1 - u0) / 3, (y1 - y0) / 3], [0, (y1 - y0) / 3]], [n[0], 0, n[1]]);
+    const box = (mat, u0, u1, y0, y1, o0, o1) => {
+      face(mat, u0, u1, y0, y1, o1);
+      for (const y of [y0, y1]) batch.quad(mat, [P(u0, y, o0), P(u1, y, o0), P(u1, y, o1), P(u0, y, o1)], UV, [0, y === y1 ? 1 : -1, 0]);
+      for (const [u, k] of [[u0, -1], [u1, 1]]) batch.quad(mat, [P(u, y0, o0), P(u, y0, o1), P(u, y1, o1), P(u, y1, o0)], UV, [d[0] * k, 0, d[1] * k]);
+    };
+    // Lettering must read left to right for someone facing the wall
+    const sign = (mat, mid, y, w, o) => {
+      let u0 = mid - w / 2, u1 = mid + w / 2;
+      if (n[1] * d[0] - n[0] * d[1] < 0) [u0, u1] = [u1, u0];
+      batch.quad(mat, [P(u0, y, o), P(u1, y, o), P(u1, y + w / 4, o), P(u0, y + w / 4, o)], [[0, 1], [1, 1], [1, 0], [0, 0]], [n[0], 0, n[1]]);
+    };
+    return { len, d, P, face, box, sign };
+  };
+
   for (const e of modelled(list)) {
     const f = data.layers.buildings.find(b => b.id === e.buildingId); if (!f) continue;
-    const r = ringOf(f), m = e.model, floors = m.floors || 2, fh = m.floorHeight || 3.2, h = floors * fh;
-    const ys = r.map(p => ground(...p)), base = Math.max(...ys), low = Math.min(...ys) - base - 0.3;
+    const r = ringOf(f), m = e.model, fh = 3.3, h = m.floors * fh, ys = r.map(p => ground(...p)), base = Math.max(...ys), low = Math.min(...ys) - base - 0.3;
     batch.lift = base;
-    const area = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), out = area > 0 ? 1 : -1;
+    const out = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
     const cx = r.reduce((s, p) => s + p[0], 0) / r.length, cz = r.reduce((s, p) => s + p[1], 0) / r.length;
-    const front = m.entranceEdge || 0;
     r.forEach((a, i) => {
-      const b = r[(i + 1) % r.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0.01, d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [d[1] * out, -d[0] * out];
-      const face = (mat, u0, u1, y0, y1, o) => { const P = (u, y) => [a[0] + d[0] * u + n[0] * o, y, a[1] + d[1] * u + n[1] * o]; batch.quad(mat, [P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1)], [[0, 0], [(u1 - u0) / 3, 0], [(u1 - u0) / 3, (y1 - y0) / 3], [0, (y1 - y0) / 3]], [n[0], 0, n[1]]); };
-      face(paint(m.wall || '#b9b4a8'), 0, len, low, h, 0);
-      const bays = Math.floor(len / (m.bay || 3));
-      for (let k = 0; k < floors; k++) for (let j = 0; j < bays; j++) {
-        const u = (j + 0.5) * len / bays, door = i === front && k === 0 && j === bays >> 1;
-        face(paint(m.trim || '#e8e4da'), u - 0.75, u + 0.75, k * fh + (door ? 0 : 0.85), k * fh + 2.55, 0.03);
-        face(paint('#24333d', 0.7), u - 0.65, u + 0.65, k * fh + (door ? 0 : 0.95), k * fh + 2.45, 0.05);
+      const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0.01, n = [(b[1] - a[1]) / l * out, -(b[0] - a[0]) / l * out];
+      const w = frame(a, b, n), front = i === m.entranceEdge, mid = l / 2;
+      w.face(paint(m.wall), 0, l, low, h, 0);
+      const bays = Math.floor(l / 2.8);
+      for (let k = 0; k < m.floors; k++) {
+        w.box(paint('#f1ede2'), 0, l, (k + 1) * fh - 0.18, (k + 1) * fh, 0, 0.1);
+        for (let j = 0; j < bays; j++) {
+          const u = (j + 0.5) * l / bays, door = front && k === 0 && Math.abs(u - mid) < 1.6;
+          if (door) continue;
+          w.face(paint('#f1ede2'), u - 0.8, u + 0.8, k * fh + 0.85, k * fh + 2.65, 0.03);
+          w.face(paint('#24333d', 0.75), u - 0.68, u + 0.68, k * fh + 0.97, k * fh + 2.53, 0.05);
+          w.face(paint('#f1ede2'), u - 0.04, u + 0.04, k * fh + 0.97, k * fh + 2.53, 0.07);
+        }
       }
-      const top = h + (m.roofType === 'flat' ? 0 : m.roofRise || 2.5);
-      batch.tri(paint(m.roof || '#7d878c', 0.5), [[a[0], h, a[1]], [b[0], h, b[1]], [cx, top, cz]], [[0, 0], [len / 3, 0], [len / 6, 2]], [0, 1, 0]);
+      const top = h + (m.roofType === 'flat' ? 0 : Math.min(3, l * 0.3 + 1));
+      batch.tri(paint(m.roof, 0.5), [[a[0], h, a[1]], [b[0], h, b[1]], [cx, top, cz]], [[0, 0], [l / 3, 0], [l / 6, 2]], [0, 1, 0]);
+      if (m.roofType === 'flat') w.box(paint(m.wall), 0, l, h, h + 0.8, -0.2, 0.05);
+      if (!front) return;
+      w.face(paint('#4a2a14'), mid - Math.min(1.3, mid * 0.8), mid + Math.min(1.3, mid * 0.8), 0, 2.6, 0.06);
+      const deep = m.portico && l > 6 ? 1.8 : 0;
+      if (deep) { // entrance porch
+        for (const u of [mid - 2.3, mid + 2.1]) w.box(paint('#f1ede2'), u, u + 0.22, low, 3, deep - 0.22, deep);
+        w.box(paint('#f1ede2'), mid - 2.5, mid + 2.5, 3, 3.25, 0, deep + 0.1);
+      }
+      if (e.sign) w.sign(signMaterial(dev, e.sign, e.signUrdu), mid, 3.35, Math.min(9, l * 0.9), deep ? deep + 0.13 : 0.16);
     });
+  }
+
+  // Campus boundary wall along the mapped area, with a signed gate on the side nearest a road
+  batch.lift = 0;
+  const roads = data.layers.roads.flatMap(f => { const p = f.geometry.map(xz); return p.slice(1).map((q, i) => [p[i], q]); });
+  for (const g of grounds) {
+    const f = data.layers.other.find(o => o.id === g.area); if (!f) continue;
+    const r = ringOf(f), out = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
+    const edges = r.map((a, i) => { const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, l, road: Math.min(...roads.map(s => segDist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ...s)[0])) }; });
+    const gate = edges.filter(e => e.l > 9).sort((x, y) => x.road - y.road)[0];
+    for (const e of edges) {
+      const n = [(e.b[1] - e.a[1]) / e.l * out, -(e.b[0] - e.a[0]) / e.l * out], steps = Math.ceil(e.l / 3);
+      for (let k = 0; k < steps; k++) {
+        const t0 = k / steps, t1 = (k + 1) / steps, at = t => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
+        const s = at(t0), q = at(t1), w = frame(s, q, n), y = ground((s[0] + q[0]) / 2, (s[1] + q[1]) / 2);
+        if (e === gate && Math.abs((t0 + t1) / 2 - 0.5) * e.l < 3.5) continue;
+        w.box(paint('#b0674a'), 0, w.len, y - 0.6, y + 1.6, -0.15, 0.15);
+        w.box(paint('#d8d2c4'), 0, w.len, y + 1.6, y + 1.75, -0.2, 0.2);
+      }
+      if (e !== gate) continue;
+      const w = frame(e.a, e.b, n), mid = e.l / 2, y = ground((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2);
+      for (const u of [mid - 4, mid + 3.4]) w.box(paint('#a5563c'), u, u + 0.6, y - 0.5, y + 5.4, -0.3, 0.3);
+      w.box(paint('#123a63'), mid - 3.4, mid + 3.4, y + 3.6, y + 5.4, -0.1, 0.1);
+      w.sign(signMaterial(dev, g.sign, g.signUrdu), mid, y + 3.65, 6.8, 0.12);
+    }
   }
   return batch.build(app, true);
 }
@@ -83,7 +150,7 @@ export function createInspector(app, data, list, ground, geography) {
     const dist = p => p.pos ? Math.hypot(p.pos[0] - last[0], p.pos[1] - last[1]) : 1e9;
     for (const p of [...places].sort((a, c) => dist(a) - dist(c))) {
       const row = el('button', `display:block;width:100%;text-align:left;margin:4px 0;border-left:8px solid ${LEVEL[p.level][0]};font-weight:400;touch-action:pan-y`);
-      row.textContent = `${p.name}\n${LEVEL[p.level][1]}${p.pos ? ' · ' + Math.round(dist(p)) + ' m' : ''}`;
+      row.textContent = `${p.name}\n${p.built || ''}\n${LEVEL[p.level][1]}${p.pos ? ' · ' + Math.round(dist(p)) + ' m' : ''}`;
       row.style.whiteSpace = 'pre-line'; row.disabled = !p.pos; row.onclick = () => select(p); menu.append(row);
     }
     menu.style.display = 'block'; menu.scrollTop = 0;
@@ -98,6 +165,8 @@ export function createInspector(app, data, list, ground, geography) {
     update(x, z, cam) {
       last = [x, z];
       if (target) {
+        // The beam only guides from a distance; close up, the building itself is the landmark
+        if (beam) beam.enabled = !(target.built || '').startsWith('3D') || Math.hypot(target.pos[0] - x, target.pos[1] - z) > 70;
         const dx = target.pos[0] - x, dz = target.pos[1] - z, d = Math.hypot(dx, dz);
         // Bearing to the place, minus the direction the camera is facing
         const turn = Math.atan2(dx, -dz) - Math.atan2(x - cam.x, -(z - cam.z));

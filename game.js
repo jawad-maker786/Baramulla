@@ -42,7 +42,7 @@ const geography = createGeography(data, world);
 // The game still runs if landmarks.json is missing
 const places = await fetch('./landmarks.json').then(r => r.ok ? r.json() : { landmarks: [] }).then(j => j.landmarks);
 const houses = buildBuildings(app, data, world.h, geography.side, new Set(modelled(places).map(e => e.buildingId)));
-buildLandmarks(app, data, places, world.h);
+buildLandmarks(app, data, places, world.h, await fetch('./landmarks.json').then(r => r.ok ? r.json() : {}).then(j => j.grounds || []));
 const known = await fetch('./landmarks.json').then(r => r.ok ? r.json() : {}).then(j => j.places || []);
 const inspector = createInspector(app, data, known, world.h, geography);
 await step('Adding shops and streets');

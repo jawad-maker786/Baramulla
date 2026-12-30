@@ -2,360 +2,613 @@
  "note": "Add \"model\" only from reference photos, e.g. {\"floors\":3,\"wall\":\"#aabbcc\",\"roof\":\"#883322\",\"roofType\":\"hip\",\"entranceEdge\":0}",
  "landmarks": [
   {
+   "name": "St. Joseph's Higher Secondary School",
+   "buildingId": "way/882067465",
+   "kind": "school",
+   "sign": "St. Joseph's Higher Secondary School",
+   "signUrdu": "سینٹ جوزف ہائر سیکنڈری اسکول",
+   "confidence": "probable: published/mapped point is beside this footprint (Wikipedia, 1 m)",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 0
+   }
+  },
+  {
    "name": "St. Joseph's Hospital",
-   "category": "hospital",
-   "lat": 34.2036558,
-   "lon": 74.3520623,
-   "osmId": "node/6911120372",
    "buildingId": "way/738104607",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "hospital",
+   "sign": "St. Joseph's Hospital",
+   "signUrdu": "سینٹ جوزف ہسپتال",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 3,
+    "wall": "#e6e4dc",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "portico": true,
+    "entranceEdge": 3
+   }
   },
   {
-   "name": "Govt. Degree College for Women Baramulla",
-   "category": "college",
-   "lat": 34.2054659,
-   "lon": 74.3441269,
-   "osmId": "node/12876991801",
-   "buildingId": null,
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/882067464",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 8
+   }
   },
   {
-   "name": "Government Medical College (GMC) Baramulla",
-   "category": "college",
-   "lat": 34.2041238,
-   "lon": 74.3649602,
-   "osmId": "node/8088236186",
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/882067466",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 13
+   }
+  },
+  {
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/882067467",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 2
+   }
+  },
+  {
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/882067468",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 0
+   }
+  },
+  {
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/1120954130",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 7
+   }
+  },
+  {
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/1120954131",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 1
+   }
+  },
+  {
+   "name": "St. Joseph's campus building",
+   "buildingId": "way/1120954132",
+   "kind": "school",
+   "sign": "",
+   "signUrdu": "",
+   "confidence": "inside the same unnamed college area; use of each building unknown",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d9c9a3",
+    "roof": "#8c3b32",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 1
+   }
+  },
+  {
+   "name": "Govt. Degree College for Women",
+   "buildingId": "way/882067475",
+   "kind": "college",
+   "sign": "Govt. Degree College for Women",
+   "signUrdu": "گورنمنٹ ڈگری کالج برائے خواتین",
+   "confidence": "probable: published/mapped point is beside this footprint (3 m)",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 3,
+    "wall": "#a5563c",
+    "roof": "#3f6b57",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 0
+   }
+  },
+  {
+   "name": "Government Medical College Baramulla",
    "buildingId": "way/737606050",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "hospital",
+   "sign": "Government Medical College Baramulla",
+   "signUrdu": "گورنمنٹ میڈیکل کالج بارہمولہ",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 3,
+    "wall": "#e6e4dc",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "portico": true,
+    "entranceEdge": 0
+   }
   },
   {
-   "name": "District Maternity and Children Hospital",
-   "category": "hospital",
-   "lat": 34.20869,
-   "lon": 74.343983,
-   "osmId": "node/7668544110",
+   "name": "District Maternity & Children Hospital",
    "buildingId": "way/821303904",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
-  },
-  {
-   "name": "Baramulla District Hospital Blood Bank",
-   "category": "health",
-   "lat": 34.2038566,
-   "lon": 74.3650308,
-   "osmId": "node/6906111652",
-   "buildingId": "way/737606050",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "hospital",
+   "sign": "District Maternity & Children Hospital",
+   "signUrdu": "ضلع زچہ و بچہ ہسپتال",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 3,
+    "wall": "#e6e4dc",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "portico": true,
+    "entranceEdge": 15
+   }
   },
   {
    "name": "Gurdwara Sahib Patshahi",
-   "category": "religious",
-   "lat": 34.2107286,
-   "lon": 74.3320826,
-   "osmId": "node/9432823323",
-   "buildingId": null,
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "buildingId": "way/1120954151",
+   "kind": "religious",
+   "sign": "Gurdwara Sahib Patshahi",
+   "signUrdu": "گوردوارہ صاحب پاتشاہی",
+   "confidence": "probable: published/mapped point is beside this footprint (10 m)",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#eeeae0",
+    "roof": "#c9a24a",
+    "roofType": "hip",
+    "portico": true,
+    "entranceEdge": 2
+   }
   },
   {
    "name": "Altaf Nursing Home",
-   "category": "hospital",
-   "lat": 34.2066948,
-   "lon": 74.341186,
-   "osmId": "node/6911120378",
    "buildingId": "way/738104608",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Altaf Nursing Home",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 3
+   }
   },
   {
    "name": "Masjid Sharief Hospital",
-   "category": "hospital",
-   "lat": 34.2023137,
-   "lon": 74.364661,
-   "osmId": "node/7668544129",
    "buildingId": "way/821303855",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Masjid Sharief Hospital",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 2
+   }
   },
   {
    "name": "Dr. Ab Aziz Makai ENT Clinic",
-   "category": "clinic",
-   "lat": 34.2078833,
-   "lon": 74.343133,
-   "osmId": "node/7668544090",
    "buildingId": "way/821303918",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Dr. Ab Aziz Makai ENT Clinic",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 1
+   }
   },
   {
    "name": "Dr. Abdul Ahad",
-   "category": "clinic",
-   "lat": 34.2092562,
-   "lon": 74.3428529,
-   "osmId": "node/7668544100",
    "buildingId": "way/821303914",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Dr. Abdul Ahad",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 2
+   }
   },
   {
    "name": "Ortho Neuro Physiotherapy",
-   "category": "clinic",
-   "lat": 34.2064068,
-   "lon": 74.3484076,
-   "osmId": "node/7668544111",
    "buildingId": "way/821303843",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Ortho Neuro Physiotherapy",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 3
+   }
   },
   {
    "name": "Oral Dental Clinic",
-   "category": "clinic",
-   "lat": 34.2069836,
-   "lon": 74.3641213,
-   "osmId": "node/7668544101",
    "buildingId": "way/821303898",
-   "source": "OpenStreetMap (map.json)",
-   "status": "position mapped; appearance unverified",
-   "model": null
+   "kind": "clinic",
+   "sign": "Oral Dental Clinic",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 0
+   }
+  },
+  {
+   "name": "Dr. Altafs Nursing Home",
+   "buildingId": "way/738105016",
+   "kind": "clinic",
+   "sign": "Dr. Altafs Nursing Home",
+   "signUrdu": "",
+   "confidence": "footprint contains the mapped name point",
+   "appearance": "reconstructed, NOT from photographs",
+   "model": {
+    "floors": 2,
+    "wall": "#d5dde0",
+    "roof": "#8f989c",
+    "roofType": "flat",
+    "entranceEdge": 2
+   }
   }
  ],
  "places": [
   {
    "name": "St. Joseph's Hospital",
-   "lat": 34.2036558,
-   "lon": 74.3520623,
-   "level": "map"
+   "lat": 34.203848,
+   "lon": 74.352162,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Govt. Degree College for Women Baramulla",
-   "lat": 34.2054659,
-   "lon": 74.3441269,
-   "level": "map"
+   "lat": 34.205617,
+   "lon": 74.344449,
+   "level": "map",
+   "built": "3D building (probable)"
   },
   {
    "name": "Government Medical College (GMC) Baramulla",
-   "lat": 34.2041238,
-   "lon": 74.3649602,
-   "level": "map"
+   "lat": 34.203024,
+   "lon": 74.365573,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "District Maternity and Children Hospital",
-   "lat": 34.20869,
-   "lon": 74.343983,
-   "level": "map"
+   "lat": 34.208253,
+   "lon": 74.34355,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Baramulla District Hospital Blood Bank",
    "lat": 34.2038566,
    "lon": 74.3650308,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Gurdwara Sahib Patshahi",
-   "lat": 34.2107286,
-   "lon": 74.3320826,
-   "level": "map"
+   "lat": 34.210912,
+   "lon": 74.332134,
+   "level": "map",
+   "built": "3D building (probable)"
   },
   {
    "name": "Altaf Nursing Home",
-   "lat": 34.2066948,
-   "lon": 74.341186,
-   "level": "map"
+   "lat": 34.20661,
+   "lon": 74.341092,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Masjid Sharief Hospital",
-   "lat": 34.2023137,
-   "lon": 74.364661,
-   "level": "map"
+   "lat": 34.202176,
+   "lon": 74.36473,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Dr. Ab Aziz Makai ENT Clinic",
-   "lat": 34.2078833,
-   "lon": 74.343133,
-   "level": "map"
+   "lat": 34.207976,
+   "lon": 74.343163,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Dr. Abdul Ahad",
-   "lat": 34.2092562,
-   "lon": 74.3428529,
-   "level": "map"
+   "lat": 34.209175,
+   "lon": 74.342867,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Ortho Neuro Physiotherapy",
-   "lat": 34.2064068,
-   "lon": 74.3484076,
-   "level": "map"
+   "lat": 34.206416,
+   "lon": 74.348301,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Oral Dental Clinic",
-   "lat": 34.2069836,
-   "lon": 74.3641213,
-   "level": "map"
+   "lat": 34.207082,
+   "lon": 74.364056,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Bus station (unnamed)",
    "lat": 34.207974,
    "lon": 74.339553,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Mosque (named only 'مسجد شریف')",
    "lat": 34.201487,
    "lon": 74.365158,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Dr. Altafs Nursing Home",
-   "lat": 34.206547,
-   "lon": 74.341163,
-   "level": "map"
+   "lat": 34.206508,
+   "lon": 74.341118,
+   "level": "map",
+   "built": "3D building (footprint matched)"
   },
   {
    "name": "Dr. Wahab's Eye Clinic",
    "lat": 34.207224,
    "lon": 74.345456,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Dr. MS Nanda's Skin Care Clinic",
    "lat": 34.20713,
    "lon": 74.345662,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "DDF momos",
    "lat": 34.205689,
    "lon": 74.344861,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Delhivery Courier and Cargo",
    "lat": 34.21793,
    "lon": 74.36176,
-   "level": "map"
+   "level": "map",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "St. Joseph's School (Wikipedia position)",
-   "lat": 34.203512,
-   "lon": 74.350305,
-   "level": "web"
+   "lat": 34.203549,
+   "lon": 74.350416,
+   "level": "web",
+   "built": "3D building (probable)"
   },
   {
    "name": "St. Joseph's School (Wikidata position)",
    "lat": 34.2036,
    "lon": 74.3486,
-   "level": "web"
+   "level": "web",
+   "built": "no building here: use the Wikipedia entry"
   },
   {
    "name": "St. Joseph's Catholic Church",
    "lat": 34.20362,
    "lon": 74.352078,
-   "level": "web"
+   "level": "web",
+   "built": "on the campus; which building is the church is unknown"
   },
   {
    "name": "Unnamed college area (possibly near St. Joseph's, unconfirmed)",
    "lat": 34.203482,
    "lon": 74.35082,
-   "level": "area"
+   "level": "area",
+   "built": "no 3D building: no matching footprint"
   },
   {
    "name": "Govt. Degree College (Boys), Khwaja Bagh",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Jamia Masjid",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Cariappa Park",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Deputy Commissioner Office",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Head Post Office",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Eid Gah Qadeem",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Dargah-e-Aaliya",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Ziyarat Syed Janbaz Wali",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Azad Gunj Stadium",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Gulnar Park",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Main Bazar",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Urdu Market",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Noon Chai Gali",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "State Bank of India",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Punjab National Bank",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "J&K Bank, Tashkant Chowk",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Boys Higher Secondary School",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Guru Nanak Model High School",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Baramulla Public School",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Police Public School",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
   },
   {
    "name": "Polytechnic College, Kanispora",
-   "level": "none"
+   "level": "none",
+   "built": "no 3D building: no coordinates"
+  }
+ ],
+ "grounds": [
+  {
+   "area": "way/161021447",
+   "sign": "St. Joseph's School · Hospital · Church",
+   "signUrdu": "سینٹ جوزف",
+   "confidence": "probable campus: unnamed OSM college area containing the hospital point"
   }
  ]
 }

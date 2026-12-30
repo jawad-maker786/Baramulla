@@ -105,3 +105,56 @@ These override 'unknown' above. Full IDs are in landmarks.json.
 
 Unconfirmed: way/161021447 is an unnamed college area (9+ buildings) near the published St. Joseph's school position.
 Not named in map.json: Degree College (Boys), St. Joseph's school and church, Jamia Masjid, Cariappa Park, DC Office, banks, markets.
+
+## Reconstruction inventory (v15)
+No reference photographs were reviewed for any place. Heights, floors, colours, roofs, entrances and sign designs are all reconstructed guesses. Urdu sign text is our rendering, not copied from real signs.
+
+| Name | Footprint | Representation | Confidence | Missing |
+|---|---|---|---|---|
+| St. Joseph's Higher Secondary School | way/882067465 (near 34.203848, 74.352162) | school, 2 floors | probable: published/mapped point is beside this footprint (Wikipedia, 1 m) | photos, sign, real height |
+| St. Joseph's Hospital | way/738104607 (near 34.203848, 74.352162) | hospital, 3 floors | footprint contains the mapped name point | photos, sign, real height |
+| Govt. Degree College for Women | way/882067475 (near 34.205617, 74.344449) | college, 3 floors | probable: published/mapped point is beside this footprint (3 m) | photos, sign, real height |
+| Government Medical College Baramulla | way/737606050 (near 34.203024, 74.365573) | hospital, 3 floors | footprint contains the mapped name point | photos, sign, real height |
+| District Maternity & Children Hospital | way/821303904 (near 34.208253, 74.34355) | hospital, 3 floors | footprint contains the mapped name point | photos, sign, real height |
+| Gurdwara Sahib Patshahi | way/1120954151 (near 34.210912, 74.332134) | religious, 2 floors | probable: published/mapped point is beside this footprint (10 m) | photos, sign, real height |
+| Altaf Nursing Home | way/738104608 (near 34.20661, 74.341092) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Masjid Sharief Hospital | way/821303855 (near 34.202176, 74.36473) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Dr. Ab Aziz Makai ENT Clinic | way/821303918 (near 34.207976, 74.343163) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Dr. Abdul Ahad | way/821303914 (near 34.207976, 74.343163) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Ortho Neuro Physiotherapy | way/821303843 (near 34.206416, 74.348301) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Oral Dental Clinic | way/821303898 (near 34.207082, 74.364056) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| Dr. Altafs Nursing Home | way/738105016 (near 34.206508, 74.341118) | clinic, 2 floors | footprint contains the mapped name point | photos, sign, real height |
+| St. Joseph's campus | way/161021447, 9 buildings | boundary wall, gate, sign | probable | which building is school or church; photos |
+
+### Not built
+- Baramulla District Hospital Blood Bank: no matching footprint
+- Bus station (unnamed): no matching footprint
+- Mosque (named only 'مسجد شریف'): no matching footprint
+- Dr. Wahab's Eye Clinic: no matching footprint
+- Dr. MS Nanda's Skin Care Clinic: no matching footprint
+- DDF momos: no matching footprint
+- Delhivery Courier and Cargo: no matching footprint
+- St. Joseph's School (Wikidata position): no building here: use the Wikipedia entry
+- St. Joseph's Catholic Church: on the campus; which building is the church is unknown
+- Unnamed college area (possibly near St. Joseph's, unconfirmed): no matching footprint
+- Govt. Degree College (Boys), Khwaja Bagh: no coordinates
+- Jamia Masjid: no coordinates
+- Cariappa Park: no coordinates
+- Deputy Commissioner Office: no coordinates
+- Head Post Office: no coordinates
+- Eid Gah Qadeem: no coordinates
+- Dargah-e-Aaliya: no coordinates
+- Ziyarat Syed Janbaz Wali: no coordinates
+- Azad Gunj Stadium: no coordinates
+- Gulnar Park: no coordinates
+- Main Bazar: no coordinates
+- Urdu Market: no coordinates
+- Noon Chai Gali: no coordinates
+- State Bank of India: no coordinates
+- Punjab National Bank: no coordinates
+- J&K Bank, Tashkant Chowk: no coordinates
+- Boys Higher Secondary School: no coordinates
+- Guru Nanak Model High School: no coordinates
+- Baramulla Public School: no coordinates
+- Police Public School: no coordinates
+- Polytechnic College, Kanispora: no coordinates
