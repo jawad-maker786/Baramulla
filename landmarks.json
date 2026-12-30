@@ -133,5 +133,229 @@
    "status": "position mapped; appearance unverified",
    "model": null
   }
+ ],
+ "places": [
+  {
+   "name": "St. Joseph's Hospital",
+   "lat": 34.2036558,
+   "lon": 74.3520623,
+   "level": "map"
+  },
+  {
+   "name": "Govt. Degree College for Women Baramulla",
+   "lat": 34.2054659,
+   "lon": 74.3441269,
+   "level": "map"
+  },
+  {
+   "name": "Government Medical College (GMC) Baramulla",
+   "lat": 34.2041238,
+   "lon": 74.3649602,
+   "level": "map"
+  },
+  {
+   "name": "District Maternity and Children Hospital",
+   "lat": 34.20869,
+   "lon": 74.343983,
+   "level": "map"
+  },
+  {
+   "name": "Baramulla District Hospital Blood Bank",
+   "lat": 34.2038566,
+   "lon": 74.3650308,
+   "level": "map"
+  },
+  {
+   "name": "Gurdwara Sahib Patshahi",
+   "lat": 34.2107286,
+   "lon": 74.3320826,
+   "level": "map"
+  },
+  {
+   "name": "Altaf Nursing Home",
+   "lat": 34.2066948,
+   "lon": 74.341186,
+   "level": "map"
+  },
+  {
+   "name": "Masjid Sharief Hospital",
+   "lat": 34.2023137,
+   "lon": 74.364661,
+   "level": "map"
+  },
+  {
+   "name": "Dr. Ab Aziz Makai ENT Clinic",
+   "lat": 34.2078833,
+   "lon": 74.343133,
+   "level": "map"
+  },
+  {
+   "name": "Dr. Abdul Ahad",
+   "lat": 34.2092562,
+   "lon": 74.3428529,
+   "level": "map"
+  },
+  {
+   "name": "Ortho Neuro Physiotherapy",
+   "lat": 34.2064068,
+   "lon": 74.3484076,
+   "level": "map"
+  },
+  {
+   "name": "Oral Dental Clinic",
+   "lat": 34.2069836,
+   "lon": 74.3641213,
+   "level": "map"
+  },
+  {
+   "name": "Bus station (unnamed)",
+   "lat": 34.207974,
+   "lon": 74.339553,
+   "level": "map"
+  },
+  {
+   "name": "Mosque (named only 'مسجد شریف')",
+   "lat": 34.201487,
+   "lon": 74.365158,
+   "level": "map"
+  },
+  {
+   "name": "Dr. Altafs Nursing Home",
+   "lat": 34.206547,
+   "lon": 74.341163,
+   "level": "map"
+  },
+  {
+   "name": "Dr. Wahab's Eye Clinic",
+   "lat": 34.207224,
+   "lon": 74.345456,
+   "level": "map"
+  },
+  {
+   "name": "Dr. MS Nanda's Skin Care Clinic",
+   "lat": 34.20713,
+   "lon": 74.345662,
+   "level": "map"
+  },
+  {
+   "name": "DDF momos",
+   "lat": 34.205689,
+   "lon": 74.344861,
+   "level": "map"
+  },
+  {
+   "name": "Delhivery Courier and Cargo",
+   "lat": 34.21793,
+   "lon": 74.36176,
+   "level": "map"
+  },
+  {
+   "name": "St. Joseph's School (Wikipedia position)",
+   "lat": 34.203512,
+   "lon": 74.350305,
+   "level": "web"
+  },
+  {
+   "name": "St. Joseph's School (Wikidata position)",
+   "lat": 34.2036,
+   "lon": 74.3486,
+   "level": "web"
+  },
+  {
+   "name": "St. Joseph's Catholic Church",
+   "lat": 34.20362,
+   "lon": 74.352078,
+   "level": "web"
+  },
+  {
+   "name": "Unnamed college area (possibly near St. Joseph's, unconfirmed)",
+   "lat": 34.203482,
+   "lon": 74.35082,
+   "level": "area"
+  },
+  {
+   "name": "Govt. Degree College (Boys), Khwaja Bagh",
+   "level": "none"
+  },
+  {
+   "name": "Jamia Masjid",
+   "level": "none"
+  },
+  {
+   "name": "Cariappa Park",
+   "level": "none"
+  },
+  {
+   "name": "Deputy Commissioner Office",
+   "level": "none"
+  },
+  {
+   "name": "Head Post Office",
+   "level": "none"
+  },
+  {
+   "name": "Eid Gah Qadeem",
+   "level": "none"
+  },
+  {
+   "name": "Dargah-e-Aaliya",
+   "level": "none"
+  },
+  {
+   "name": "Ziyarat Syed Janbaz Wali",
+   "level": "none"
+  },
+  {
+   "name": "Azad Gunj Stadium",
+   "level": "none"
+  },
+  {
+   "name": "Gulnar Park",
+   "level": "none"
+  },
+  {
+   "name": "Main Bazar",
+   "level": "none"
+  },
+  {
+   "name": "Urdu Market",
+   "level": "none"
+  },
+  {
+   "name": "Noon Chai Gali",
+   "level": "none"
+  },
+  {
+   "name": "State Bank of India",
+   "level": "none"
+  },
+  {
+   "name": "Punjab National Bank",
+   "level": "none"
+  },
+  {
+   "name": "J&K Bank, Tashkant Chowk",
+   "level": "none"
+  },
+  {
+   "name": "Boys Higher Secondary School",
+   "level": "none"
+  },
+  {
+   "name": "Guru Nanak Model High School",
+   "level": "none"
+  },
+  {
+   "name": "Baramulla Public School",
+   "level": "none"
+  },
+  {
+   "name": "Police Public School",
+   "level": "none"
+  },
+  {
+   "name": "Polytechnic College, Kanispora",
+   "level": "none"
+  }
  ]
 }

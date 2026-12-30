@@ -101,6 +101,7 @@ export function createGeography(data, world) {
     mini.width = mini.height = s; mini.style.width = mini.style.height = s + 'px';
     Object.assign(mini.style, big ? { right: '8px', top: '8px' } : { right: '10px', top: '60px' });
     panel.style.display = big ? 'block' : 'none';
+    mini.style.zIndex = panel.style.zIndex = big ? 8 : 2; // full map sits above the finder buttons
   }
   mini.onpointerdown = () => { big = !big; size(); };
   addEventListener('resize', size); size();
@@ -132,15 +133,36 @@ export function createGeography(data, world) {
     c.font = 'bold 14px sans-serif'; c.fillStyle = '#000'; c.fillText('N ↑', 6, 16);
   }
 
-  let last = 0;
+  let last = 0, marks = [], goal = null;
+  // Markers for the landmark finder, drawn over the map
+  function drawPlaces(px, pz) {
+    const c = mini.getContext('2d'), s = mini.width;
+    const span = big ? Math.max(base.width, base.height) : 500 * SCALE, k = s / span;
+    const ox = big ? (base.width - span) / 2 : (px - minX) * SCALE - span / 2, oy = big ? (base.height - span) / 2 : (pz - minZ) * SCALE - span / 2;
+    const at = p => [((p[0] - minX) * SCALE - ox) * k, ((p[1] - minZ) * SCALE - oy) * k];
+    if (goal) { c.strokeStyle = '#e03131'; c.lineWidth = 2; c.beginPath(); c.moveTo(...at([px, pz])); c.lineTo(...at(goal.pos)); c.stroke(); }
+    const used = [];
+    for (const m of [...marks].sort(q => q.name === goal?.name ? -1 : 0)) {
+      const [x, y] = at(m.pos);
+      c.fillStyle = m.colour; c.strokeStyle = m.name === goal?.name ? '#e03131' : '#000'; c.lineWidth = m.name === goal?.name ? 3 : 1;
+      c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); c.stroke();
+      if (!big && m.name !== goal?.name) continue;
+      c.font = 'bold 10px sans-serif';
+      const text = m.name.slice(0, 24) + (m.level === 'map' ? '' : ' ?'), w = c.measureText(text).width;
+      if (used.some(u => x < u[0] + u[2] && x + w > u[0] && Math.abs(y - u[1]) < 11)) continue;
+      used.push([x, y, w]); c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeText(text, x + 6, y + 3); c.fillStyle = '#111'; c.fillText(text, x + 6, y + 3);
+    }
+  }
   return {
     report,
+    setPlaces(list) { marks = list; },
+    setTarget(p) { goal = p; },
     side,
     // Redraws the map a few times a second and returns the area description
     update(px, pz, facing) {
       const now = performance.now();
       if (now - last > 150) {
-        last = now; draw(px, pz, facing);
+        last = now; draw(px, pz, facing); drawPlaces(px, pz);
         const lat = ((b.south + b.north) / 2 - pz / 110574).toFixed(5);
         const lon = ((b.west + b.east) / 2 + px / (111320 * Math.cos((b.south + b.north) / 2 * Math.PI / 180))).toFixed(5);
         link.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
