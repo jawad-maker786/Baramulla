@@ -5,7 +5,7 @@ import { createWeather } from './weather.js';
 import { loadElevation } from './terrain.js';
 import { createGeography } from './geography.js';
 import { buildStreet } from './street.js';
-import { modelled, buildLandmarks, createInspector } from './landmarks.js';
+import { modelled, buildLandmarks, createInspector, applyPins } from './landmarks.js';
 
 const $ = id => document.getElementById(id);
 const QUALITY = {
@@ -41,9 +41,10 @@ await step('4/5 Building houses');
 const geography = createGeography(data, world);
 // The game still runs if landmarks.json is missing
 const places = await fetch('./landmarks.json').then(r => r.ok ? r.json() : { landmarks: [] }).then(j => j.landmarks);
-const houses = buildBuildings(app, data, world.h, geography.side, new Set(modelled(places).map(e => e.buildingId)));
-buildLandmarks(app, data, places, world.h, await fetch('./landmarks.json').then(r => r.ok ? r.json() : {}).then(j => j.grounds || []));
 const known = await fetch('./landmarks.json').then(r => r.ok ? r.json() : {}).then(j => j.places || []);
+const spots = applyPins(data, places, known);
+const houses = buildBuildings(app, data, world.h, geography.side, new Set(modelled(places).map(e => e.buildingId)));
+buildLandmarks(app, data, places, world.h, await fetch('./landmarks.json').then(r => r.ok ? r.json() : {}).then(j => j.grounds || []), spots);
 const inspector = createInspector(app, data, known, world.h, geography);
 await step('Adding shops and streets');
 const street = buildStreet(app, data, world, houses);

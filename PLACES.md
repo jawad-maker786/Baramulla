@@ -158,3 +158,7 @@ No reference photographs were reviewed for any place. Heights, floors, colours, 
 - Baramulla Public School: no coordinates
 - Police Public School: no coordinates
 - Polytechnic College, Kanispora: no coordinates
+
+## Update (v16)
+- Govt. Degree College (Boys): 34.2156, 74.3807 (directorcollegesjk.in). East of the old map edge; download the map again.
+- Jamia Masjid, Cariappa Park, DC Office, markets: no published coordinates found. Pin them in the game (ID, then Name it).

@@ -5,6 +5,34 @@ import { Batch, material, speckle, xz, segDist } from './world.js';
 const ringOf = f => { const r = (f.geometry || (f.members || []).filter(m => m.role === 'outer').flatMap(m => m.geometry || [])).filter(Boolean).map(xz); if (r.length > 2 && String(r[0]) === String(r[r.length - 1])) r.pop(); return r; };
 const inRing = (x, z, r) => r.reduce((hit, a, i) => { const b = r[(i + 1) % r.length]; return a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] ? !hit : hit; }, false);
 
+const STYLE = { school: ['#d9c9a3', '#8c3b32', 2, 'hip'], college: ['#a5563c', '#3f6b57', 3, 'hip'], hospital: ['#e6e4dc', '#8f989c', 3, 'flat'], clinic: ['#d5dde0', '#8f989c', 2, 'flat'],
+  mosque: ['#e8e2d0', '#3f6b57', 2, 'hip'], government: ['#c98b62', '#8c3b32', 3, 'hip'], bank: ['#cfd6dd', '#54606a', 2, 'flat'], park: null, market: null };
+const PINS = 'baramulla-pins';
+const readPins = () => { try { return JSON.parse(localStorage.getItem(PINS)) || []; } catch { return []; } };
+
+// Adds your own pins, and officially published points, to the landmark lists before the town is built
+export function applyPins(data, landmarks, places) {
+  const roads = data.layers.roads.flatMap(f => { const p = (f.geometry || []).filter(Boolean).map(xz); return p.slice(1).map((q, i) => [p[i], q]); });
+  const buildings = data.layers.buildings.map(f => ({ id: f.id, r: ringOf(f) })).filter(b => b.r.length > 2);
+  const b0 = data.boundary, spots = [];
+  const official = places.filter(p => p.official).map(p => ({ name: p.name, kind: p.official, lat: p.lat, lon: p.lon, sign: p.sign, signUrdu: p.signUrdu, official: true }));
+  for (const pin of [...official, ...readPins()]) {
+    if (pin.lat < b0.south || pin.lat > b0.north || pin.lon < b0.west || pin.lon > b0.east) continue;
+    const at = xz([pin.lat, pin.lon]);
+    const b = pin.buildingId ? buildings.find(q => q.id === pin.buildingId) : pin.official ? buildings.find(q => inRing(...at, q.r)) : null;
+    if (b && STYLE[pin.kind]) {
+      const [wall, roof, floors, roofType] = STYLE[pin.kind];
+      let best = 1e9, entranceEdge = 0;
+      b.r.forEach((a, i) => { const c = b.r[(i + 1) % b.r.length], len = Math.hypot(c[0] - a[0], c[1] - a[1]), d = Math.min(...roads.map(s => segDist((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, ...s)[0])) - Math.min(len, 20) * 1.5; if (d < best) { best = d; entranceEdge = i; } });
+      const old = landmarks.findIndex(e => e.buildingId === b.id); if (old >= 0) landmarks.splice(old, 1);
+      landmarks.push({ name: pin.name, buildingId: b.id, sign: pin.sign || pin.name, signUrdu: pin.signUrdu, model: { wall, roof, floors, roofType, entranceEdge, portico: true } });
+    } else spots.push({ ...pin, at });
+    const known = places.find(p => p.name === pin.name), entry = { lat: pin.lat, lon: pin.lon, level: pin.official ? 'web' : 'pin', built: b ? '3D building (' + (pin.official ? 'footprint at the published point' : 'you chose it') + ')' : 'signpost only' };
+    if (known) Object.assign(known, entry); else places.push({ name: pin.name, ...entry });
+  }
+  return spots;
+}
+
 // Only entries that have a buildingId AND a "model" (filled from reference photos) replace a building
 export const modelled = list => list.filter(e => e.buildingId && e.model);
 
@@ -18,7 +46,7 @@ function signMaterial(dev, en, ur) {
   }, 1024, 0.1);
 }
 
-export function buildLandmarks(app, data, list, ground, grounds = []) {
+export function buildLandmarks(app, data, list, ground, grounds = [], spots = []) {
   const batch = new Batch(), dev = app.graphicsDevice, cache = new Map();
   const paint = (c, gloss = 0.15) => { if (!cache.has(c)) cache.set(c, material(dev, speckle(c, 900), 128, gloss)); return cache.get(c); };
   const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -100,10 +128,25 @@ export function buildLandmarks(app, data, list, ground, grounds = []) {
       w.sign(signMaterial(dev, g.sign, g.signUrdu), mid, y + 3.65, 6.8, 0.12);
     }
   }
+  // Places without a chosen building: a signpost. A park gets a clock tower and fence sign
+  for (const s of spots) {
+    const [x, z] = s.at, y = ground(x, z), park = s.kind === 'park';
+    const w = frame([x - 4, z], [x + 4, z], [0, 1]);
+    for (const n of [1, -1]) {
+      const face = frame(n > 0 ? [x - 4, z] : [x + 4, z], n > 0 ? [x + 4, z] : [x - 4, z], [0, n]);
+      face.sign(signMaterial(dev, park ? 'I \u2665 BARAMULLA' : s.sign || s.name, s.signUrdu), 4, y + 1.4, 6, 0.1);
+    }
+    for (const u of [0.9, 6.9]) w.box(paint('#4a4f55'), u, u + 0.2, y - 0.5, y + 2.9, -0.06, 0.06);
+    if (!park) continue;
+    for (let u = -10; u <= 18; u += 1.2) w.box(paint('#2f4f3f'), u, u + 0.1, y - 0.5, y + 1.1, -0.05, 0.05); // fence
+    const t = frame([x + 7, z], [x + 10, z], [0, 1]);
+    t.box(paint('#d9c9a3'), 0, 3, y - 0.5, y + 9, -1.5, 1.5); t.box(paint('#8c3b32'), -0.3, 3.3, y + 9, y + 9.6, -1.8, 1.8);
+    for (const o of [1.53, -1.53]) { t.face(paint('#ffffff'), 0.6, 2.4, y + 6.6, y + 8.4, o); t.face(paint('#111111'), 1.46, 1.54, y + 7.5, y + 8.2, o * 1.01); t.face(paint('#111111'), 1.5, 2.05, y + 7.46, y + 7.54, o * 1.01); }
+  }
   return batch.build(app, true);
 }
 
-const LEVEL = { map: ['#12b886', 'mapped in OpenStreetMap, not checked on the ground'], web: ['#f08c00', 'UNVERIFIED: web coordinates only'], area: ['#f08c00', 'UNVERIFIED candidate'], none: ['#868e96', 'no location yet'] };
+const LEVEL = { map: ['#12b886', 'mapped in OpenStreetMap, not checked on the ground'], web: ['#f08c00', 'UNVERIFIED: web coordinates only'], area: ['#f08c00', 'UNVERIFIED candidate'], none: ['#868e96', 'no location yet'], pin: ['#4dabf7', 'pinned by you'] };
 
 export function createInspector(app, data, list, ground, geography) {
   const b0 = data.boundary, lat0 = (b0.south + b0.north) / 2, lon0 = (b0.west + b0.east) / 2;
@@ -158,9 +201,32 @@ export function createInspector(app, data, list, ground, geography) {
   findButton.onpointerdown = () => menu.style.display === 'none' ? openMenu() : menu.style.display = 'none';
   stop.onpointerdown = () => select(null);
   idButton.onpointerdown = () => { on = !on; panel.style.display = on ? 'block' : 'none'; idButton.style.background = on ? '#8a6d00' : ''; if (!on) clearMarks(); };
-  copy.onpointerdown = () => navigator.clipboard?.writeText(report).then(() => copy.textContent = 'Copied', () => copy.textContent = 'Press and hold the text to copy');
+  copy.onpointerdown = () => navigator.clipboard?.writeText(report + '\nMy pins: ' + JSON.stringify(readPins())).then(() => copy.textContent = 'Copied', () => copy.textContent = 'Press and hold the text to copy');
   geography.setPlaces(places.filter(p => p.pos).map(p => ({ ...p, colour: LEVEL[p.level][0] })));
 
+  // Name a highlighted building, or the spot you are standing on
+  const nameButton = el('button', 'margin-left:6px', 'Name it'), dialog = el('div', 'position:fixed;left:8px;top:8px;right:8px;z-index:9;background:#000f;padding:10px;border-radius:8px;display:none');
+  panel.append(nameButton); document.body.append(dialog);
+  nameButton.onclick = () => {
+    const make = (label, options) => { const s = el('select', 'display:block;width:100%;margin:4px 0'); options.forEach(([v, t]) => s.add(new Option(t, v))); dialog.append(el('div', 'font-size:12px', label), s); return s; };
+    dialog.textContent = ''; dialog.style.display = 'block';
+    const found = key ? key.split(',') : [];
+    const which = make('Which one?', [...found.map((id, i) => [id, COLOURS[i][0] + ' building']), ['', 'The spot where I stand']]);
+    const place = make('Place', [...places.filter(p => !(p.built || '').startsWith('3D')).map(p => [p.name, p.name]), ['', 'Other (type below)']]);
+    const other = el('input', 'display:block;width:96%'); other.placeholder = 'Name, if Other'; dialog.append(other);
+    const kind = make('Type', Object.keys(STYLE).map(k => [k, k]));
+    const save = el('button', '', 'Save and reload'), cancel = el('button', 'margin-left:8px', 'Cancel'), undo = el('button', 'margin-left:8px', 'Remove last pin');
+    dialog.append(save, cancel, undo);
+    cancel.onclick = () => dialog.style.display = 'none';
+    const store = pins => { try { localStorage.setItem(PINS, JSON.stringify(pins)); location.reload(); } catch { save.textContent = 'This browser blocked saving'; } };
+    undo.onclick = () => store(readPins().slice(0, -1));
+    save.onclick = () => {
+      const name = place.value || other.value.trim(); if (!name) { other.focus(); return; }
+      const [lat, lon] = latLon(...last).split(', ').map(Number), b = all.find(q => q.id === which.value);
+      const at = b ? latLon(b.r.reduce((s, q) => s + q[0], 0) / b.r.length, b.r.reduce((s, q) => s + q[1], 0) / b.r.length).split(', ').map(Number) : [lat, lon];
+      store([...readPins().filter(p => p.name !== name), { name, kind: kind.value, buildingId: b?.id, lat: at[0], lon: at[1] }]);
+    };
+  };
   return {
     update(x, z, cam) {
       last = [x, z];

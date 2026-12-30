@@ -499,8 +499,13 @@
   },
   {
    "name": "Govt. Degree College (Boys), Khwaja Bagh",
-   "level": "none",
-   "built": "no 3D building: no coordinates"
+   "level": "web",
+   "built": "position from the Directorate of Colleges",
+   "lat": 34.2156,
+   "lon": 74.3807,
+   "official": "college",
+   "sign": "Govt. Degree College (Autonomous) Baramulla",
+   "signUrdu": "گورنمنٹ ڈگری کالج بارہمولہ"
   },
   {
    "name": "Jamia Masjid",
